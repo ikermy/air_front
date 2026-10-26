@@ -50,7 +50,7 @@ import {GrLanguage} from "react-icons/gr";
 import {TbTimezone} from "react-icons/tb";
 import {totpSetup, totpConfirm, totpDisable} from "./totpUtils";
 import {createMasterKey, rewrapMasterKey} from "./masterKeyUtils";
-import {getAuthToken, apiLogout, authFetch} from "../../../utils/easyUtils";
+import {getAuthToken, apiLogout, authFetch, getWsUrl} from "../../../utils/easyUtils";
 import {UserContext} from "../../../UserContext";
 import {showErrorNotification, showNotification} from "../../hotification/showNotification";
 import {useTranslation} from "react-i18next";
@@ -418,13 +418,8 @@ export const UserData = () => {
             setDeleteComplete(false);
 
             const token = getAuthToken();
-            // WebSocket не поддерживает относительные URL.
             const wsPath = '/v1/ws/delete-all';
-            // Next dev server rewrites HTTP requests but does not proxy WebSocket
-            // upgrades. Use the local HTTPS Envoy directly during development.
-            const wsUrl = window.location.port === '3001'
-                ? `wss://localhost${wsPath}`
-                : `${window.location.protocol === 'https:' ? 'wss' : 'ws'}://${window.location.host}${wsPath}`;
+            const wsUrl = getWsUrl(wsPath);
             wsRef.current = token
                 ? new WebSocket(wsUrl, [token])
                 : new WebSocket(wsUrl);

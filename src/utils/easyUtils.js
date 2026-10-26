@@ -9,6 +9,28 @@ export const getAuthToken = () => {
     return getCookie('accessToken') || localStorage.getItem('authToken');
 };
 
+/**
+ * Базовый URL (origin) для WebSocket-соединений.
+ *
+ * Next.js-прокси (`/v1/*` → `/api/backend/*`) проксирует только обычные
+ * HTTP-запросы и НЕ проксирует WebSocket-апгрейды. Поэтому когда активен
+ * прокси (`next dev` или контейнер с `BACKEND_DEV_PROXY=true`), подключаемся
+ * напрямую к локальному HTTPS-Envoy. В остальных случаях — тот же origin.
+ */
+export const getWsBase = () => {
+    if (typeof window === 'undefined') return '';
+    const useLocalEnvoy =
+        process.env.NODE_ENV === 'development' ||
+        process.env.REACT_APP_BACKEND_DEV_PROXY === 'true';
+    if (useLocalEnvoy) return `wss://${window.location.hostname}`;
+    return `${window.location.protocol === 'https:' ? 'wss' : 'ws'}://${window.location.host}`;
+};
+
+/**
+ * Полный WebSocket-URL для пути, начинающегося с `/v1/...`.
+ */
+export const getWsUrl = (path) => `${getWsBase()}${path}`;
+
 export const getCssVariable = (variable, element) => {
     if (typeof document === 'undefined') return null;
     element = element || document.body;

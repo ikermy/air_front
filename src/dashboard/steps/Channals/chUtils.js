@@ -1,6 +1,6 @@
 // Функция проверки доступности канала
 import {formatTgubotData, formatWhatsBotData} from "../../../widget/utils/formatting";
-import {getAuthToken, refreshToken, authFetch} from "../../../utils/easyUtils";
+import {getAuthToken, refreshToken, authFetch, getWsUrl} from "../../../utils/easyUtils";
 
 
 export async function chAvailable(chType) {
@@ -276,9 +276,7 @@ export async function restartActiveChannels(onMessage) {
     return new Promise((resolve, reject) => {
         try {
             const wsPath = '/v1/ws/restart';
-            const wsUrl = window.location.port === '3001'
-                ? `wss://localhost${wsPath}`
-                : `${window.location.protocol === 'https:' ? 'wss' : 'ws'}://${window.location.host}${wsPath}`;
+            const wsUrl = getWsUrl(wsPath);
 
             const ws = new WebSocket(wsUrl, [validToken]);
 

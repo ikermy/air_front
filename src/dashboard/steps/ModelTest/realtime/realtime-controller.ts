@@ -24,6 +24,7 @@ import {
 import { AudioCapture }      from './audio-capture';
 import { AudioPlayer }       from './audio-player';
 import { RealtimeWebSocket } from './realtime-ws';
+import { getWsUrl } from '../../../../utils/easyUtils';
 
 
 export class RealtimeController {
@@ -78,11 +79,7 @@ export class RealtimeController {
     };
 
     const wsPath = `/v1/ws/test-realtime?tread_id=${encodeURIComponent(sessionInfo.treadId)}`;
-    // Next dev server (3001) proxies HTTP requests to the local HTTPS Envoy,
-    // but it does not proxy WebSocket upgrades. Connect to Envoy directly.
-    const wsUrl = window.location.port === '3001'
-      ? `wss://localhost${wsPath}`
-      : `${window.location.protocol === 'https:' ? 'wss' : 'ws'}://${window.location.host}${wsPath}`;
+    const wsUrl = getWsUrl(wsPath);
 
     this.ws.onAudioDelta = (pcm16) => {
       // Первый фрейм нового ответа — прерываем всё что ещё играет

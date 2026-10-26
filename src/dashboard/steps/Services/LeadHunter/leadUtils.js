@@ -1,4 +1,4 @@
-import {authFetch, getAuthToken} from '../../../../utils/easyUtils';
+import {authFetch, getAuthToken, getWsUrl} from '../../../../utils/easyUtils';
 
 
 // Универсальная обертка над fetch: возвращает { ok, status, data, text }
@@ -437,9 +437,7 @@ export async function stopService() {
     return { success: true };
 }
 
-const leadWsUrl = (path) => process.env.NODE_ENV === 'development'
-    ? `wss://localhost${path}`
-    : path;
+const leadWsUrl = (path) => getWsUrl(path);
 
 export const startServiceWSS = () => {
     if (typeof window === 'undefined') return null;

@@ -1,4 +1,4 @@
-import {getAuthToken, refreshToken} from "../../../utils/easyUtils";
+import {getAuthToken, getWsUrl, refreshToken} from "../../../utils/easyUtils";
 
 export const telegramGetContact = async (onProgress = null, t = null) => {
     // Fallback для функции перевода
@@ -7,7 +7,7 @@ export const telegramGetContact = async (onProgress = null, t = null) => {
     const makeWebSocketRequest = async (authToken) => {
         return new Promise((resolve, reject) => {
             // Токен передается в URL, а не в сообщении
-            const ws = new WebSocket(`/v1/ws/tguser/contacts`, [authToken]);
+            const ws = new WebSocket(getWsUrl('/v1/ws/tguser/contacts'), [authToken]);
             let timeoutId;
             let contacts = {
                 humans: [],

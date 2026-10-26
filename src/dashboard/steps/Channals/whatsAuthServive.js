@@ -1,4 +1,4 @@
-import {getAuthToken} from "../../../utils/easyUtils";
+import {getAuthToken, getWsUrl} from "../../../utils/easyUtils";
 
 export class WhatsAuthServive {
     constructor(t) {
@@ -39,9 +39,7 @@ export class WhatsAuthServive {
     connectWebSocket(token) {
         if (typeof window === 'undefined') return;
         const wsPath = '/v1/ws/whats';
-        const wsUrl = window.location.port === '3001'
-            ? `wss://localhost${wsPath}`
-            : `${window.location.protocol === 'https:' ? 'wss' : 'ws'}://${window.location.host}${wsPath}`;
+        const wsUrl = getWsUrl(wsPath);
 
         this.socket = new WebSocket(wsUrl, [token]);
 

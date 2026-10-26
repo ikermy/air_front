@@ -18,7 +18,7 @@
  * Все времена в миллисекундах (Date.now())
  */
 
-import { authFetch, getAuthToken } from "../../../utils/easyUtils";
+import { authFetch, getAuthToken, getWsUrl } from "../../../utils/easyUtils";
 
 
 /**
@@ -494,9 +494,7 @@ export const testGetAnswer = (
     }) => void  // ← Token usage
 ): WebSocket => {
   
-const wsUrl = typeof window !== "undefined" && window.location.port === "3001"
-  ? "wss://localhost/v1/ws/test-model"
-  : `${typeof window !== "undefined" && window.location.protocol === "https:" ? "wss" : "ws"}://${typeof window !== "undefined" ? window.location.host : "localhost"}/v1/ws/test-model`;
+const wsUrl = getWsUrl("/v1/ws/test-model");
   // Используем токен, переданный в функцию; если пустой, пробуем читать из localStorage
   const wsToken = getAuthToken();
   if (!wsToken) {

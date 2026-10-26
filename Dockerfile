@@ -6,6 +6,8 @@ ARG LAND_URL=https://localhost
 ENV LAND_URL=${LAND_URL}
 ARG NEXT_PUBLIC_GRPC_HOST=https://localhost:50443
 ENV NEXT_PUBLIC_GRPC_HOST=${NEXT_PUBLIC_GRPC_HOST}
+ARG BACKEND_DEV_PROXY=false
+ENV BACKEND_DEV_PROXY=${BACKEND_DEV_PROXY}
 
 # Ретраи/таймауты npm против транзиентных сетевых ошибок в CI
 # ("npm error network"). Задаём через ENV, а не .npmrc, чтобы не зависеть

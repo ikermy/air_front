@@ -1,4 +1,4 @@
-import { getAuthToken } from "../../../utils/easyUtils";
+import { getAuthToken, getWsUrl } from "../../../utils/easyUtils";
 
 type Translator = (key: string) => string;
 type AuthParams = { appId: string | number; appHash: string; phone: string };
@@ -35,10 +35,7 @@ export class TelegramAuthService {
   }
 
   private connectWebSocket(token: string): void {
-    const devEnvoy = window.location.port === "3001";
-    const wsUrl = devEnvoy
-      ? "wss://localhost/v1/ws/tguser"
-      : `${window.location.protocol === "https:" ? "wss" : "ws"}://${window.location.host}/v1/ws/tguser`;
+    const wsUrl = getWsUrl("/v1/ws/tguser");
     const socket = new WebSocket(wsUrl, [token]);
     this.socket = socket;
     socket.onmessage = (event) => {

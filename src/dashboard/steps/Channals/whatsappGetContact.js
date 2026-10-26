@@ -1,4 +1,4 @@
-import {getAuthToken, refreshToken} from "../../../utils/easyUtils";
+import {getAuthToken, getWsUrl, refreshToken} from "../../../utils/easyUtils";
 
 export const whatsappGetContact = async (onProgress = null, t = null) => {
     // Fallback для функции перевода
@@ -7,9 +7,7 @@ export const whatsappGetContact = async (onProgress = null, t = null) => {
     const makeWebSocketRequest = async (authToken) => {
         return new Promise((resolve, reject) => {
             const wsPath = '/v1/ws/whats/contacts';
-            const wsUrl = window.location.port === '3001'
-                ? `wss://localhost${wsPath}`
-                : `${window.location.protocol === 'https:' ? 'wss' : 'ws'}://${window.location.host}${wsPath}`;
+            const wsUrl = getWsUrl(wsPath);
             // Токен передается в URL, а не в сообщении
             const ws = new WebSocket(wsUrl, [authToken]);
             let timeoutId;

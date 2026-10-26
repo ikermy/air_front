@@ -6,7 +6,7 @@ import {
     CheckCircleOutlined
 } from "@ant-design/icons";
 import {useTranslation} from "react-i18next";
-import {getAuthToken} from "../../utils/easyUtils";
+import {getAuthToken, getWsUrl} from "../../utils/easyUtils";
 // Токен читается напрямую из localStorage. Обновление токена не делаем здесь.
 import {showErrorNotification, showNotification, showWarningNotification} from "../hotification/showNotification";
 
@@ -71,11 +71,7 @@ export const DeleteModel = ({onModelDeleted, selectedProvider}) => {
             // WebSocket не поддерживает относительные URL, а URL('/v1/...')
             // без base выбрасывает `Invalid URL` до создания соединения.
             const wsPath = '/v1/ws/delete-model';
-            // Next dev server rewrites HTTP requests but does not proxy WebSocket
-            // upgrades. Use the local HTTPS Envoy directly during development.
-            const wsUrl = window.location.port === '3001'
-                ? `wss://localhost${wsPath}`
-                : `${window.location.protocol === 'https:' ? 'wss' : 'ws'}://${window.location.host}${wsPath}`;
+            const wsUrl = getWsUrl(wsPath);
             const url = new URL(wsUrl);
             const providerParam = selectedProvider ? `?provider=${selectedProvider}` : '';
             const wsUrlWithToken = `${wsUrl}${providerParam}`;

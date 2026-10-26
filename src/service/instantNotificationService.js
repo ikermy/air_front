@@ -1,4 +1,4 @@
-import {getAuthToken, refreshToken} from '../utils/easyUtils';
+import {getAuthToken, getWsUrl, refreshToken} from '../utils/easyUtils';
 
 const RECONNECT_INTERVAL = 3000;
 const MAX_RECONNECT_ATTEMPTS = 5;
@@ -39,10 +39,7 @@ class InstantNotificationService {
         this.reconnectAttempts = 0;
 
         try {
-            const devEnvoy = window.location.port === "3001";
-            const wsUrl = devEnvoy
-                ? "wss://localhost/v1/ws/instant"
-                : `${window.location.protocol === "https:" ? "wss" : "ws"}://${window.location.host}/v1/ws/instant`;
+            const wsUrl = getWsUrl('/v1/ws/instant');
             this.ws = new WebSocket(wsUrl, [this.token]);
 
             this.ws.onopen = () => {

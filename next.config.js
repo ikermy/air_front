@@ -8,6 +8,9 @@ const nextConfig = {
   output: "standalone",
   env: {
     REACT_APP_SHOW_SIMPLE_AUTH: process.env.REACT_APP_SHOW_SIMPLE_AUTH ?? 'false',
+    // Пробрасываем флаг в клиентский бандл: при включённом Next-прокси
+    // WebSocket-апгрейды не проксируются, поэтому WS идёт напрямую в Envoy.
+    REACT_APP_BACKEND_DEV_PROXY: process.env.BACKEND_DEV_PROXY ?? 'false',
   },
   transpilePackages: [
     "antd",
@@ -59,7 +62,10 @@ const nextConfig = {
     ];
   },
   async rewrites() {
-    if (process.env.NODE_ENV !== "development") return [];
+    const enableBackendProxy =
+      process.env.NODE_ENV === "development" ||
+      process.env.BACKEND_DEV_PROXY === "true";
+    if (!enableBackendProxy) return [];
 
     return {
       beforeFiles: [

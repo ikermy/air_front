@@ -1,4 +1,4 @@
-import {encryptPassword, getKey, authFetch, getAuthToken} from "../../../utils/easyUtils";
+import {encryptPassword, getKey, authFetch, getAuthToken, getWsUrl} from "../../../utils/easyUtils";
 
 export interface MasterKeyProgressMessage {
     type: 'progress' | 'success' | 'error';
@@ -43,11 +43,7 @@ export async function createMasterKey(
         // WebSocket не поддерживает относительные URL, а URL('/v1/...')
         // без base выбрасывает `Invalid URL` до создания соединения.
         const wsPath = '/v1/ws/create-master-key';
-        // Next dev server rewrites HTTP requests but does not proxy WebSocket
-        // upgrades. Use the local HTTPS Envoy directly during development.
-        const wsUrl = window.location.port === '3001'
-            ? `wss://localhost${wsPath}`
-            : `${window.location.protocol === 'https:' ? 'wss' : 'ws'}://${window.location.host}${wsPath}`;
+        const wsUrl = getWsUrl(wsPath);
         const url = new URL(wsUrl);
         url.searchParams.append('respId', respId.toString());
         url.searchParams.append('pass', encryptedPassword);

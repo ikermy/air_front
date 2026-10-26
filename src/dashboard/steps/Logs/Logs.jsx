@@ -1,7 +1,7 @@
 import React, {useState, useEffect, useRef} from 'react';
 import {Spin, Button, Tour, FloatButton, Typography} from 'antd';
 import {FileTextOutlined, QuestionCircleOutlined, PlayCircleOutlined} from '@ant-design/icons';
-import {getAuthToken, refreshToken} from "../../../utils/easyUtils";
+import {getAuthToken, getWsUrl, refreshToken} from "../../../utils/easyUtils";
 import {getTourPanelState, setTourPanelState} from "../../../utils/cookieUtils";
 import {useTranslation} from 'react-i18next';
 
@@ -59,7 +59,7 @@ export function Logs() {
     const connectButtonRef = useRef(null);
     const statusIndicatorRef = useRef(null);
     const controlButtonsRef = useRef(null);
-    const wsUrl = `/v1/ws/log`;
+    const wsUrl = getWsUrl('/v1/ws/log');
     const scrollToBottom = () => {
         if (logsContainerRef.current) {
             logsContainerRef.current.scrollTop = logsContainerRef.current.scrollHeight;
