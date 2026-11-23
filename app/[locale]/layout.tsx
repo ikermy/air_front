@@ -44,6 +44,8 @@ export const viewport: Viewport = {
  */
 const THEME_INIT_SCRIPT = `(function(){try{var r=/(?:^|;\\s*)${THEME_COOKIE}=(dark|light)/;var m=document.cookie.match(r);var t=m?m[1]:'${DEFAULT_THEME}';var e=document.documentElement;e.setAttribute('data-theme',t);e.style.colorScheme=t;if(document.body){document.body.classList.remove('dark','light');document.body.classList.add(t);}}catch(e){}})();`;
 
+export const dynamicParams = false;
+
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
 }

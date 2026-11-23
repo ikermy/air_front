@@ -100,10 +100,14 @@ export const TypesGPT: React.FC<TypesGPTProps> = ({provider = null, modelType, v
         <>
             <div className="section-title">
                 <RobotOutlined />
-                {t("typesGPTTitle") || "Выбор языковой модели"}
+                {modelType === "realtime"
+                    ? (t("typesGPTRealtimeTitle") || "Выбор live-модели")
+                    : (t("typesGPTTitle") || "Выбор языковой модели")}
             </div>
             <div className="section-description">
-                {t("typesGPTDesc") || "Выберите конкретную модель провайдера для использования."}
+                {modelType === "realtime"
+                    ? (t("typesGPTRealtimeDesc") || "Выберите модель для голосового (realtime) режима.")
+                    : (t("typesGPTDesc") || "Выберите конкретную модель провайдера для использования.")}
             </div>
 
             <div className="espero-channel-item" style={{display: "flex", flexDirection: "column", gap: 4}}>

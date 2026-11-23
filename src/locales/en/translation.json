@@ -1,4 +1,4 @@
-﻿{
+{
   "Yes": "Yes",
   "No": "No",
   "tguserBotReplyTextMessages": "Reply to text messages",
@@ -2129,6 +2129,7 @@
   "userDeleteError": "Deletion error: {{error}}",
   "userDeleteCompleted": "✅ Deletion operation completed successfully",
   "userAllDataDeleted": "All user data deleted",
+  "userDeleteSoftPending": "Account marked for deletion. Data will be removed automatically later.",
   "userDeleteFailed": "❌ An error occurred while deleting data",
   "userDeleteConnectionError": "❌ Server connection error",
   "userDeleteConnectionErrorMsg": "Connection error during data deletion",
@@ -2637,6 +2638,8 @@
   "devOperatorsBot": "Telegram Bot for operator mode",
   "typesGPTDesc": "Select a specific provider model to use.",
   "typesGPTTitle": "Language Model Selection",
+"typesGPTRealtimeTitle": "Live Model Selection",
+    "typesGPTRealtimeDesc": "Select a model for voice (realtime) mode.",
   "typesGPTModelLabel": "Available Models",
   "typesGPTModelTip": "The list of available models is updated when the list is opened",
   "tbotWebhookMode": "Telegram Bot WebHook Mode",
@@ -2742,3 +2745,4 @@
   "realtimeGreetingElevenLabsTip": "An explicit greeting phrase. ElevenLabs does not auto-generate one — if left empty, no greeting is spoken.",
   "realtimeGreetingElevenLabsPlaceholder": "Leave empty — no greeting will be spoken"
 }
+

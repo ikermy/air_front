@@ -1,4 +1,4 @@
-﻿{
+{
     "Yes":  "Sí",
     "No":  "No",
     "tguserBotReplyTextMessages": "Responder a mensajes de texto",
@@ -2129,6 +2129,7 @@
     "userDeleteError":  "Error de eliminación: {{error}}",
     "userDeleteCompleted":  "✅ Operación de eliminación completada exitosamente",
     "userAllDataDeleted":  "Todos los datos del usuario eliminados",
+    "userDeleteSoftPending":  "Cuenta marcada para eliminación. Los datos se eliminarán automáticamente más tarde.",
     "userDeleteFailed":  "❌ Ocurrió un error al eliminar datos",
     "userDeleteConnectionError":  "❌ Error de conexión con el servidor",
     "userDeleteConnectionErrorMsg":  "Error de conexión durante la eliminación de datos",
@@ -2637,6 +2638,8 @@
     "devOperatorsBot": "¿Bot de Telegram para modo operador",
     "typesGPTDesc": "Seleccione un modelo específico del proveedor para usar.",
     "typesGPTTitle": "Selección de modelo de lenguaje",
+"typesGPTRealtimeTitle": "Selección de modelo live",
+    "typesGPTRealtimeDesc": "Seleccione un modelo para el modo de voz (realtime).",
     "typesGPTModelLabel": "Modelos disponibles",
     "typesGPTModelTip": "La lista de modelos disponibles se actualiza al abrir la lista",
     "tbotWebhookMode": "Modo WebHook del Bot de Telegram",
@@ -2721,3 +2724,4 @@
     "realtimeGreetingElevenLabsTip": "Frase de saludo explícita. ElevenLabs no genera una automáticamente: si se deja vacío, no se dirá ningún saludo.",
     "realtimeGreetingElevenLabsPlaceholder": "Dejar vacío — no se dirá ningún saludo"
 }
+

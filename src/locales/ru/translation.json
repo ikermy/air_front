@@ -1,4 +1,4 @@
-﻿{
+{
     "Yes":  "Да",
     "No":  "Нет",
     "tguserBotReplyTextMessages": "Отвечать на текстовые сообщения",
@@ -2125,6 +2125,7 @@
     "userDeleteError":  "Ошибка удаления: {{error}}",
     "userDeleteCompleted":  "✅ Операция удаления завершена успешно",
     "userAllDataDeleted":  "Все данные пользователя удалены",
+    "userDeleteSoftPending":  "Аккаунт помечен на удаление. Данные будут удалены автоматически позже.",
     "userDeleteFailed":  "❌ Произошла ошибка при удалении данных",
     "userDeleteConnectionError":  "❌ Ошибка соединения с сервером",
     "userDeleteConnectionErrorMsg":  "Ошибка соединения при удалении данных",
@@ -2630,6 +2631,8 @@
     "devOperatorsBot":  "Telegram Bot бля операторского режима",
     "typesGPTDesc": "Выберите конкретную модель провайдера для использования.",
     "typesGPTTitle": "Выбор языковой модели",
+"typesGPTRealtimeTitle": "Выбор live-модели",
+    "typesGPTRealtimeDesc": "Выберите модель для голосового (realtime) режима.",
     "typesGPTModelLabel": "Доступные модели",
     "typesGPTModelTip": "Список доступных моделей актуализируется при открытии списка",
     "tbotWebhookMode": "Работа бота в режиме WebHook",
@@ -2736,3 +2739,4 @@
     "realtimeGreetingElevenLabsTip": "Явная фраза приветствия. У ElevenLabs автогенерации нет — если оставить пустым, приветствие не произносится.",
     "realtimeGreetingElevenLabsPlaceholder": "Оставьте пустым — приветствия не будет"
 }
+

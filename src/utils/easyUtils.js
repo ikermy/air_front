@@ -1,6 +1,58 @@
 import CryptoJS from "crypto-js";
 import {deleteCookie, getCookie, setCookie} from './cookieUtils';
 
+const randomHex = (bytesCount) => {
+    const bytes = new Uint8Array(bytesCount);
+    const cryptoObj = typeof globalThis !== 'undefined' ? globalThis.crypto : undefined;
+    if (cryptoObj && typeof cryptoObj.getRandomValues === 'function') {
+        cryptoObj.getRandomValues(bytes);
+    } else {
+        for (let i = 0; i < bytes.length; i++) {
+            bytes[i] = Math.floor(Math.random() * 256);
+        }
+    }
+    return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+};
+
+/**
+ * Генерирует W3C traceparent (version 00) для сквозной трассировки.
+ * Backend (orchestrator) читает его в TracingMiddleware и создаёт дочерний спан.
+ */
+export const newTraceparent = () => `00-${randomHex(16)}-${randomHex(8)}-01`;
+
+/**
+ * Возвращает копию заголовков с traceparent, если он ещё не задан.
+ */
+export const withTraceparent = (headers = {}) => {
+    const existing = headers.traceparent || headers.Traceparent;
+    return {
+        ...headers,
+        traceparent: existing || newTraceparent(),
+    };
+};
+
+/**
+ * Ждёт готовности backend (`/readyz`), опрашивая его до timeoutMs.
+ * Возвращает true, если backend ответил 200, иначе false по таймауту.
+ */
+export const waitForBackendReady = async ({ timeoutMs = 8000, intervalMs = 1000 } = {}) => {
+    const deadline = Date.now() + timeoutMs;
+    while (Date.now() <= deadline) {
+        try {
+            const response = await fetch('/readyz', {
+                method: 'GET',
+                cache: 'no-store',
+                headers: withTraceparent(),
+            });
+            if (response.ok) return true;
+        } catch (error) {
+            // backend ещё поднимается или прокси недоступен — повторяем
+        }
+        await new Promise((resolve) => setTimeout(resolve, intervalMs));
+    }
+    return false;
+};
+
 /**
  * Безопасное получение токена доступа с поддержкой SSR и fallback на localStorage
  */
@@ -75,7 +127,7 @@ export async function getKey({userId}) {
     try {
         const response = await fetch(`/v1/auth/session-key`, {
             method: 'POST',
-            headers: {'Content-Type': 'application/json'},
+            headers: withTraceparent({'Content-Type': 'application/json'}),
             body: JSON.stringify({
                 "a": userId,
             })
@@ -106,11 +158,11 @@ export const apiLogout = async () => {
         // Пробуем отправить запрос на логаут на сервер
         await fetch('/v1/auth/logout', {
             method: 'POST',
-            headers: {
+            headers: withTraceparent({
                 'Content-Type': 'application/json',
                 // Если есть STA, можем передать его и в заголовке, если сервер того требует
                 'Authorization': `Bearer ${getCookie('accessToken')}`
-            },
+            }),
             credentials: 'include'
         });
     } catch (e) {
@@ -270,10 +322,10 @@ export const authFetch = async (url, options = {}) => {
     const performRequest = async (authToken) => {
         const authOptions = {
             ...options,
-            headers: {
+            headers: withTraceparent({
                 ...options.headers,
                 'Authorization': `Bearer ${authToken}`
-            }
+            })
         };
         const response = await fetch(url, authOptions);
         return response;
@@ -281,3 +333,4 @@ export const authFetch = async (url, options = {}) => {
 
     return withTokenRefresh(performRequest);
 };
+

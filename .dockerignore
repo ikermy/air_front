@@ -20,6 +20,8 @@ App.test.js
 # IDE и редакторы
 .idea/
 .vscode/
+.kilo/
+tsconfig.tsbuildinfo
 *.swp
 *.swo
 *~

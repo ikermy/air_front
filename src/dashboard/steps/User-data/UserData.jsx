@@ -224,6 +224,7 @@ export const UserData = () => {
     const channelsCardRef = useRef(null);
     const dangerZoneRef = useRef(null);
     const wsRef = useRef(null); // Добавляем ref для WebSocket
+    const softDeleteRef = useRef(false); // Backend переведён в режим отложенного удаления
     const totpCodeInputRef = useRef(null);
 
     const getUserData = async () => {
@@ -416,6 +417,7 @@ export const UserData = () => {
             setDeleteProgressVisible(true); // Показываем окно прогресса
             setDeleteMessages([]);
             setDeleteComplete(false);
+            softDeleteRef.current = false;
 
             const token = getAuthToken();
             const wsPath = '/v1/ws/delete-all';
@@ -431,12 +433,21 @@ export const UserData = () => {
 
             // Обработчик сообщений от сервера
             wsRef.current.onmessage = (event) => {
+                let text = String(event.data ?? '');
+
+                // При soft-delete бэкенд помечает пользователя, а не удаляет сразу.
+                if (text.includes('помечен на удаление')) {
+                    softDeleteRef.current = true;
+                }
+                if (softDeleteRef.current && text.includes('Все данные пользователя успешно удалены')) {
+                    text = t("userDeleteSoftPending") || 'Аккаунт помечен на удаление. Данные будут удалены автоматически позже.';
+                }
 
                 // Добавляем любое сообщение от сервера в список
-                setDeleteMessages(prev => [...prev, event.data]);
+                setDeleteMessages(prev => [...prev, text]);
 
                 try {
-                    const data = JSON.parse(event.data);
+                    const data = JSON.parse(text);
                     if (data.status === 'success') {
                         setDeleteComplete(true);
                     } else if (data.error) {
@@ -457,7 +468,11 @@ export const UserData = () => {
                     setDeleteComplete(true);
 
                     setTimeout(async () => {
-                        message.success(t("userAllDataDeleted") || 'Все данные пользователя удалены');
+                        message.success(
+                            softDeleteRef.current
+                                ? (t("userDeleteSoftPending") || 'Аккаунт помечен на удаление. Данные будут удалены автоматически позже.')
+                                : (t("userAllDataDeleted") || 'Все данные пользователя удалены')
+                        );
                         setDeleteProgressVisible(false);
 
                         // Очищаем куки/localStorage и перенаправляем на главную

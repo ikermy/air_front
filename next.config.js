@@ -65,13 +65,17 @@ const nextConfig = {
     const enableBackendProxy =
       process.env.NODE_ENV === "development" ||
       process.env.BACKEND_DEV_PROXY === "true";
-    if (!enableBackendProxy) return [];
 
-    return {
-      beforeFiles: [
-        { source: "/v1/:path*", destination: "/api/backend/v1/:path*" },
-      ],
-    };
+    // /readyz проксируется всегда: дашборд ждёт готовности backend перед
+    // загрузкой данных и не зависит от флага dev-прокси.
+    const beforeFiles = [
+      { source: "/readyz", destination: "/api/backend/readyz" },
+    ];
+    if (enableBackendProxy) {
+      beforeFiles.push({ source: "/v1/:path*", destination: "/api/backend/v1/:path*" });
+    }
+
+    return { beforeFiles };
   }
 };
 
