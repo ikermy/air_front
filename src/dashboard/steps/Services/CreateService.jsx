@@ -1,7 +1,7 @@
 import {GrServices} from "react-icons/gr";
 import React, {useState} from "react";
 import {Button, Dropdown, Popconfirm, Spin} from 'antd';
-import {PlusOutlined, DownOutlined, PhoneOutlined, DeleteOutlined} from '@ant-design/icons';
+import {PlusOutlined, DownOutlined, PhoneOutlined, DeleteOutlined, LaptopOutlined} from '@ant-design/icons';
 import {useTranslation} from 'react-i18next';
 import {showNotification, showErrorNotification} from "../../hotification/showNotification";
 import {AvailableServicesList, AddService as AddServiceAPI, DelService} from "./serviceUtils";
@@ -10,6 +10,7 @@ import {LeadHunterService} from "./addLeadHunter";
 import {useEffect} from "react";
 import {FaPersonCirclePlus } from "react-icons/fa6";
 import {VoiceCallService} from "./VoiceCallService";
+import {PhantomService} from "./PhantomService";
 
 // Компонент кнопки добавления сервиса
 const AddServiceButton = ({availableServices, onServiceSelect}) => {
@@ -47,6 +48,7 @@ export function CreateService() {
     const {t} = useTranslation();
     const [isServiceAdded, setIsServiceAdded] = useState(false);
     const [isVoiceCallAdded, setIsVoiceCallAdded] = useState(false);
+    const [isPhantomAdded, setIsPhantomAdded] = useState(false);
     const [isInitialLoading, setIsInitialLoading] = useState(true);
     const [isAddingService, setIsAddingService] = useState(false);
     // Доступные сервисы для добавления
@@ -61,6 +63,11 @@ export function CreateService() {
             key: "voice-call",
             label: t("voiceCallService") || "Voice calls",
             icon: <PhoneOutlined />,
+        },
+        {
+            key: "phantom",
+            label: t("phantomService") || "Phantom",
+            icon: <LaptopOutlined />,
         },
     ]);
 
@@ -91,6 +98,10 @@ export function CreateService() {
                     setIsVoiceCallAdded(true);
                     setAvailableServices(prev => prev.filter(s => s.key !== 'voice-call'));
                 }
+                if (Array.isArray(data.services) && data.services.includes('phantom')) {
+                    setIsPhantomAdded(true);
+                    setAvailableServices(prev => prev.filter(s => s.key !== 'phantom'));
+                }
                 // Если lead-haunter НЕ найден на сервере, НЕ удаляем его из списка
                 // Оставляем возможность добавить вручную через кнопку
             } catch (error) {
@@ -107,9 +118,14 @@ export function CreateService() {
     const handleServiceDeleted = (service = "lead-haunter") => {
         if (service === "lead-haunter") setIsServiceAdded(false);
         if (service === "voice-call") setIsVoiceCallAdded(false);
-        const restored = service === "lead-haunter"
-            ? { key: "leadhunter", label: t("leadHunterService") || "Лидогенератор", icon: <FaPersonCirclePlus /> }
-            : { key: "voice-call", label: t("voiceCallService") || "Voice calls", icon: <PhoneOutlined /> };
+        if (service === "phantom") setIsPhantomAdded(false);
+        const restoredByService = {
+            "lead-haunter": { key: "leadhunter", label: t("leadHunterService") || "Лидогенератор", icon: <FaPersonCirclePlus /> },
+            "voice-call": { key: "voice-call", label: t("voiceCallService") || "Voice calls", icon: <PhoneOutlined /> },
+            "phantom": { key: "phantom", label: t("phantomService") || "Phantom", icon: <LaptopOutlined /> },
+        };
+        const restored = restoredByService[service];
+        if (!restored) return;
         setAvailableServices(prev => prev.some(item => item.key === restored.key) ? prev : [...prev, restored]);
     };
 
@@ -162,6 +178,22 @@ export function CreateService() {
                     setIsVoiceCallAdded(true);
                     setAvailableServices(prev => prev.filter(s => s.key !== "voice-call"));
                     showNotification(t("success") || "Успешно", t("serviceAdded") || "Сервис успешно добавлен");
+                }
+            } catch (error) {
+                showErrorNotification(t("error") || "Ошибка", t("serviceCheckError") || "Ошибка при проверке сервиса");
+            } finally {
+                setIsAddingService(false);
+            }
+        } else if (key === "phantom") {
+            setIsAddingService(true);
+            try {
+                const addResp = await AddServiceAPI("phantom");
+                if (addResp.ok) {
+                    setIsPhantomAdded(true);
+                    setAvailableServices(prev => prev.filter(s => s.key !== "phantom"));
+                    showNotification(t("success") || "Успешно", t("serviceAdded") || "Сервис успешно добавлен");
+                } else {
+                    showErrorNotification(t("error") || "Ошибка", t("serviceAddError") || "Не удалось добавить сервис");
                 }
             } catch (error) {
                 showErrorNotification(t("error") || "Ошибка", t("serviceCheckError") || "Ошибка при проверке сервиса");
@@ -238,6 +270,34 @@ export function CreateService() {
                                 </div>
                             </Popconfirm>
                             <VoiceCallService />
+                        </div>
+                    )}
+
+                    {isPhantomAdded && (
+                        <div style={{ marginTop: 24, position: "relative" }}>
+                            <Popconfirm
+                                title={t("serviceDelete") || "Удалить сервис?"}
+                                description={t("phantomDeleteConfirm") || "Устройства Phantom будут отозваны. Продолжить?"}
+                                okText={t("Yes") || "Да"}
+                                cancelText={t("cancel") || "Отмена"}
+                                okButtonProps={{
+                                    danger: true,
+                                    style: {
+                                        color: "black",
+                                    },
+                                }}
+                                onConfirm={() => deleteService("phantom")}
+                            >
+                                <div
+                                    title={t("serviceDelete") || "Удалить сервис"}
+                                    style={{ position: "absolute", top: 0, right: 0, cursor: "pointer", fontSize: 20, color: "#ff4d4f", zIndex: 10, padding: 8, borderRadius: 4, transition: "all 0.3s" }}
+                                    onMouseEnter={(event) => { event.currentTarget.style.backgroundColor = "#fff1f0"; event.currentTarget.style.transform = "scale(1.1)"; }}
+                                    onMouseLeave={(event) => { event.currentTarget.style.backgroundColor = "transparent"; event.currentTarget.style.transform = "scale(1)"; }}
+                                >
+                                    <DeleteOutlined />
+                                </div>
+                            </Popconfirm>
+                            <PhantomService />
                         </div>
                     )}
                 </div>
