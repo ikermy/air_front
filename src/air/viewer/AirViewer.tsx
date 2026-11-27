@@ -234,7 +234,7 @@ export default function AirViewer() {
     const metadata = new grpc.Metadata();
     metadata.set("authorization", `Bearer ${token}`);
 
-    const host = process.env.NEXT_PUBLIC_GRPC_WEB_HOST || window.location.origin;
+    const host = process.env.NEXT_PUBLIC_GRPC_WEB_HOST || `${window.location.protocol}//${window.location.hostname}:50443`;
     try {
       streamRef.current = grpc.invoke(method, {
         host,
@@ -414,3 +414,4 @@ export default function AirViewer() {
     </div>
   );
 }
+
