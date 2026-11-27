@@ -1340,6 +1340,7 @@
     "phantomCode": "Код привязки",
     "phantomCodeExpires": "Действует до",
     "phantomEnrollmentHint": "Скачайте агент, запустите его и введите этот код в консоли.",
+    "phantomDevCommandHint": "Для dev-окружения запустите агент с этими параметрами, затем введите код:",
     "phantomDevice": "Устройство",
     "phantomNoDevice": "Устройство ещё не привязано.",
     "phantomOnline": "онлайн",

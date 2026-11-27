@@ -1354,6 +1354,7 @@
     "phantomCode": "Código de vinculación",
     "phantomCodeExpires": "Válido hasta",
     "phantomEnrollmentHint": "Descargue el agente, ejecútelo e introduzca este código en la consola.",
+    "phantomDevCommandHint": "Para el entorno dev, inicie el agente con estos parámetros y luego introduzca el código:",
     "phantomDevice": "Dispositivo",
     "phantomNoDevice": "Aún no hay ningún dispositivo vinculado.",
     "phantomOnline": "en línea",

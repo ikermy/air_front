@@ -1353,6 +1353,7 @@
   "phantomCode": "Pairing code",
   "phantomCodeExpires": "Valid until",
   "phantomEnrollmentHint": "Download the agent, run it, and enter this code in the console.",
+  "phantomDevCommandHint": "For the dev environment, start the agent with these parameters, then enter the code:",
   "phantomDevice": "Device",
   "phantomNoDevice": "No device is paired yet.",
   "phantomOnline": "online",

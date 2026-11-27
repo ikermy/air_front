@@ -48,6 +48,13 @@ export function PhantomService(): React.ReactElement {
     const [download, setDownload] = useState<AirDownload | null>(null);
     const [session, setSession] = useState<AirViewerSession | null>(null);
     const [sessionStatus, setSessionStatus] = useState("pending");
+    const [devHost, setDevHost] = useState("");
+
+    useEffect(() => {
+        if (typeof window !== "undefined" && window.location.protocol === "http:") {
+            setDevHost(window.location.hostname);
+        }
+    }, []);
 
     const load = useCallback(async (silent = false) => {
         if (!silent) setLoading(true);
@@ -217,6 +224,18 @@ export function PhantomService(): React.ReactElement {
                         <Typography.Paragraph type="secondary" style={{marginTop: 8, marginBottom: 0}}>
                             {t("phantomEnrollmentHint")}
                         </Typography.Paragraph>
+                        {devHost && (
+                            <div style={{marginTop: 12}}>
+                                <Typography.Text type="secondary">
+                                    {t("phantomDevCommandHint")}
+                                </Typography.Text>
+                                <Typography.Paragraph style={{marginTop: 4, marginBottom: 0}}>
+                                    <Typography.Text code copyable>
+                                        {`$env:AIR_GRPC_INSECURE="1"; .\\air_phantom-windows-amd64.exe --api http://${devHost}:18080 --grpc ${devHost}:50051`}
+                                    </Typography.Text>
+                                </Typography.Paragraph>
+                            </div>
+                        )}
                     </Card>
                 )}
 
