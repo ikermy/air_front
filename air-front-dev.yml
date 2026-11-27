@@ -5,7 +5,7 @@ services:
       dockerfile: Dockerfile
       args:
         LAND_URL: https://localhost
-        NEXT_PUBLIC_GRPC_HOST: https://localhost:50443
+        NEXT_PUBLIC_GRPC_WEB_HOST: https://localhost:50443
         BACKEND_DEV_PROXY: "true"
     image: airfront
     container_name: airfront
