@@ -22,6 +22,7 @@ export type AirRemoteConfig = {
     output_mode?: string;
     language?: string;
     hotkeys?: Record<string, string>;
+    debug?: boolean;
 };
 
 export type AirState = {
@@ -161,6 +162,7 @@ export async function saveAirDeviceConfig(
     outputMode: string,
     hotkeys: Record<string, string>,
     language: string,
+    debug: boolean,
 ): Promise<void> {
     const response = await authFetch("/v1/air/device/config", {
         method: "POST",
@@ -168,7 +170,7 @@ export async function saveAirDeviceConfig(
         body: JSON.stringify({
             device_id: deviceId,
             output_mode: outputMode,
-            config: { hotkeys, language },
+            config: { hotkeys, language, debug },
         }),
     });
     if (!response.ok) {

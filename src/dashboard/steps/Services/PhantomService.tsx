@@ -1,9 +1,8 @@
 import React, {useCallback, useEffect, useRef, useState} from "react";
-import {Alert, Button, Card, Divider, Form, Input, Popconfirm, QRCode, Radio, Space, Spin, Tag, Typography} from "antd";
+import {Alert, Button, Card, Divider, Form, Input, Popconfirm, QRCode, Radio, Space, Spin, Switch, Tag, Typography} from "antd";
 import {
     DeleteOutlined,
     DownloadOutlined,
-    KeyOutlined,
     LaptopOutlined,
     LinkOutlined,
     ReloadOutlined,
@@ -49,6 +48,7 @@ const defaultHotkeys: Record<string, string> = Object.fromEntries(
 type SettingsForm = {
     output_mode: string;
     language: string;
+    debug: boolean;
     hotkeys: Record<string, string>;
 };
 
@@ -76,8 +76,10 @@ export function PhantomService(): React.ReactElement {
     const [session, setSession] = useState<AirViewerSession | null>(null);
     const [sessionStatus, setSessionStatus] = useState("pending");
     const [settingsSaved, setSettingsSaved] = useState(false);
+    const [codeRetry, setCodeRetry] = useState(0);
     const loadedConfigRef = useRef("");
     const creatingSessionRef = useRef(false);
+    const enrollingRef = useRef(false);
 
     const load = useCallback(async (silent = false) => {
         if (!silent) setLoading(true);
@@ -103,6 +105,41 @@ export function PhantomService(): React.ReactElement {
     const webEnabled = !!primaryDevice && primaryDevice.output_mode !== "overlay";
     const actualMode = primaryDevice?.output_mode || "both";
 
+    const requestEnrollmentCode = useCallback(async () => {
+        if (enrollingRef.current) return;
+        enrollingRef.current = true;
+        try {
+            setEnrollment(await createEnrollmentCode());
+            setError("");
+        } catch (e: any) {
+            setError(e?.message || t("phantomError"));
+            setTimeout(() => setCodeRetry(value => value + 1), 5_000);
+        } finally {
+            enrollingRef.current = false;
+        }
+    }, [t]);
+
+    // Код привязки показывается автоматически, пока нет активного устройства,
+    // и обновляется после истечения TTL.
+    useEffect(() => {
+        if (loading) return;
+        if (primaryDevice) {
+            if (enrollment) setEnrollment(null);
+            return;
+        }
+        if (!enrollment) {
+            void requestEnrollmentCode();
+            return;
+        }
+        const ms = Date.parse(enrollment.expires_at) - Date.now();
+        if (!Number.isFinite(ms) || ms <= 0) {
+            setEnrollment(null);
+            return;
+        }
+        const timer = setTimeout(() => setEnrollment(null), ms + 500);
+        return () => clearTimeout(timer);
+    }, [loading, primaryDevice?.id, enrollment?.expires_at, codeRetry, requestEnrollmentCode]);
+
     useEffect(() => {
         const device = state?.device;
         if (!device) return;
@@ -114,6 +151,7 @@ export function PhantomService(): React.ReactElement {
         form.setFieldsValue({
             output_mode: mode,
             language: config.language || "auto",
+            debug: !!config.debug,
             hotkeys: {...defaultHotkeys, ...(config.hotkeys || {})},
         });
     }, [state?.device?.id, state?.device?.config_version, form]);
@@ -181,18 +219,6 @@ export function PhantomService(): React.ReactElement {
         }
     };
 
-    const handleEnrollment = async () => {
-        setBusy("enrollment");
-        setError("");
-        try {
-            setEnrollment(await createEnrollmentCode());
-        } catch (e: any) {
-            setError(e?.message || t("phantomError"));
-        } finally {
-            setBusy("");
-        }
-    };
-
     const handleSaveSettings = async () => {
         if (!primaryDevice) return;
         setSettingsSaved(false);
@@ -200,7 +226,13 @@ export function PhantomService(): React.ReactElement {
             const values = await form.validateFields();
             setBusy("settings");
             const language = values.language === "auto" ? "" : values.language;
-            await saveAirDeviceConfig(primaryDevice.id, values.output_mode, values.hotkeys || {}, language || "");
+            await saveAirDeviceConfig(
+                primaryDevice.id,
+                values.output_mode,
+                values.hotkeys || {},
+                language || "",
+                !!values.debug,
+            );
             setSettingsSaved(true);
             await load(true);
         } catch (e: any) {
@@ -261,9 +293,6 @@ export function PhantomService(): React.ReactElement {
                             onClick={handleDownload}>
                         {t("phantomDownload")}
                     </Button>
-                    <Button icon={<KeyOutlined/>} loading={busy === "enrollment"} onClick={handleEnrollment}>
-                        {t("phantomGetCode")}
-                    </Button>
                     <Button icon={<ReloadOutlined/>} onClick={() => void load()}>
                         {t("phantomRefresh")}
                     </Button>
@@ -279,31 +308,32 @@ export function PhantomService(): React.ReactElement {
                     </Typography.Paragraph>
                 )}
 
-                {enrollment && (
-                    <Card size="small" style={{marginTop: 16, background: "rgba(22, 119, 255, 0.04)"}}>
-                        <Typography.Text type="secondary">{t("phantomCode")}</Typography.Text>
-                        <Typography.Title level={2} copyable style={{margin: "4px 0"}}>
-                            {enrollment.code}
-                        </Typography.Title>
-                        <Typography.Text type="secondary">
-                            {t("phantomCodeExpires")}: {formatTime(enrollment.expires_at)}
-                        </Typography.Text>
-                        <Typography.Paragraph type="secondary" style={{marginTop: 8, marginBottom: 0}}>
-                            {t("phantomEnrollmentHint")}
-                        </Typography.Paragraph>
-                    </Card>
-                )}
-
                 <Divider/>
 
                 <Typography.Title level={5}>{t("phantomDevice")}</Typography.Title>
                 {!activeDevices.length && (
-                    <Alert
-                        type="info"
-                        showIcon
-                        message={t("phantomNoDevice")}
-                        description={t("phantomEnrollmentHint")}
-                    />
+                    enrollment ? (
+                        <Card size="small" style={{background: "rgba(22, 119, 255, 0.04)"}}>
+                            <Typography.Text type="secondary">{t("phantomCode")}</Typography.Text>
+                            <Typography.Title level={2} copyable style={{margin: "4px 0"}}>
+                                {enrollment.code}
+                            </Typography.Title>
+                            <Typography.Text type="secondary">
+                                {t("phantomCodeExpires")}: {formatTime(enrollment.expires_at)}
+                            </Typography.Text>
+                            <Typography.Paragraph type="secondary" style={{marginTop: 8, marginBottom: 0}}>
+                                {t("phantomEnrollmentHint")}
+                            </Typography.Paragraph>
+                            <Typography.Paragraph type="secondary" style={{marginTop: 4, marginBottom: 0}}>
+                                {t("phantomCodeAutoRefresh")}
+                            </Typography.Paragraph>
+                        </Card>
+                    ) : (
+                        <Space>
+                            <Spin size="small"/>
+                            <Typography.Text type="secondary">{t("phantomCodeLoading")}</Typography.Text>
+                        </Space>
+                    )
                 )}
                 {activeDevices.map(device => {
                     const online = isOnline(device.last_seen);
@@ -408,6 +438,9 @@ export function PhantomService(): React.ReactElement {
                                 <Radio.Button value="en">EN</Radio.Button>
                                 <Radio.Button value="es">ES</Radio.Button>
                             </Radio.Group>
+                        </Form.Item>
+                        <Form.Item name="debug" label={t("phantomDebugMode")} valuePropName="checked">
+                            <Switch/>
                         </Form.Item>
 
                         <Typography.Text strong>{t("phantomHotkeysTitle")}</Typography.Text>
