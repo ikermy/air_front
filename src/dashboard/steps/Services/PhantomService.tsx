@@ -343,6 +343,52 @@ export function PhantomService(): React.ReactElement {
 
                 <Divider/>
 
+                <Typography.Title level={5}>{t("phantomViewerTitle")}</Typography.Title>
+                {!primaryDevice ? (
+                    <Typography.Text type="secondary">{t("phantomNoDevice")}</Typography.Text>
+                ) : !webEnabled ? (
+                    <Alert type="info" showIcon message={t("phantomViewerOverlayOnly")}
+                           description={t("phantomViewerModeHint")}/>
+                ) : !session ? (
+                    <Space>
+                        <Spin size="small"/>
+                        <Typography.Text type="secondary">{t("phantomViewerAuto")}</Typography.Text>
+                    </Space>
+                ) : (
+                    <Card size="small">
+                        <Space align="start" wrap size="large">
+                            <QRCode value={session.qr_url} size={200}/>
+                            <Space direction="vertical">
+                                <Typography.Text>{t("phantomViewerHint")}</Typography.Text>
+                                <Typography.Text type="secondary">
+                                    {t("phantomPairingCode")}:{" "}
+                                    <Typography.Text copyable>{session.pairing_code}</Typography.Text>
+                                </Typography.Text>
+                                <Tag color={sessionStatus === "active" ? "green" : "blue"}>
+                                    {viewerStatusLabel}
+                                </Tag>
+                                <Typography.Text type="secondary">
+                                    {t("phantomCodeExpires")}: {formatTime(session.expires_at)}
+                                </Typography.Text>
+                                <Space wrap>
+                                    <Button icon={<LinkOutlined/>} href={session.qr_url} target="_blank"
+                                            rel="noopener noreferrer">
+                                        {t("phantomOpenLink")}
+                                    </Button>
+                                    <Button icon={<ReloadOutlined/>} loading={busy === "close"}
+                                            onClick={handleRefreshViewer}>
+                                        {t("phantomRefreshQr")}
+                                    </Button>
+                                </Space>
+                                <Typography.Text type="secondary">
+                                    {t("phantomViewerActualMode")}: {actualMode}
+                                </Typography.Text>
+                            </Space>
+                        </Space>
+                    </Card>
+                )}
+                <Divider/>
+
                 <Typography.Title level={5}>{t("phantomSettingsTitle")}</Typography.Title>
                 {!primaryDevice ? (
                     <Typography.Text type="secondary">{t("phantomNoDeviceSettings")}</Typography.Text>
@@ -392,52 +438,6 @@ export function PhantomService(): React.ReactElement {
                     </Form>
                 )}
 
-                <Divider/>
-
-                <Typography.Title level={5}>{t("phantomViewerTitle")}</Typography.Title>
-                {!primaryDevice ? (
-                    <Typography.Text type="secondary">{t("phantomNoDevice")}</Typography.Text>
-                ) : !webEnabled ? (
-                    <Alert type="info" showIcon message={t("phantomViewerOverlayOnly")}
-                           description={t("phantomViewerModeHint")}/>
-                ) : !session ? (
-                    <Space>
-                        <Spin size="small"/>
-                        <Typography.Text type="secondary">{t("phantomViewerAuto")}</Typography.Text>
-                    </Space>
-                ) : (
-                    <Card size="small">
-                        <Space align="start" wrap size="large">
-                            <QRCode value={session.qr_url} size={200}/>
-                            <Space direction="vertical">
-                                <Typography.Text>{t("phantomViewerHint")}</Typography.Text>
-                                <Typography.Text type="secondary">
-                                    {t("phantomPairingCode")}:{" "}
-                                    <Typography.Text copyable>{session.pairing_code}</Typography.Text>
-                                </Typography.Text>
-                                <Tag color={sessionStatus === "active" ? "green" : "blue"}>
-                                    {viewerStatusLabel}
-                                </Tag>
-                                <Typography.Text type="secondary">
-                                    {t("phantomCodeExpires")}: {formatTime(session.expires_at)}
-                                </Typography.Text>
-                                <Space wrap>
-                                    <Button icon={<LinkOutlined/>} href={session.qr_url} target="_blank"
-                                            rel="noopener noreferrer">
-                                        {t("phantomOpenLink")}
-                                    </Button>
-                                    <Button icon={<ReloadOutlined/>} loading={busy === "close"}
-                                            onClick={handleRefreshViewer}>
-                                        {t("phantomRefreshQr")}
-                                    </Button>
-                                </Space>
-                                <Typography.Text type="secondary">
-                                    {t("phantomViewerActualMode")}: {actualMode}
-                                </Typography.Text>
-                            </Space>
-                        </Space>
-                    </Card>
-                )}
             </Spin>
         </Card>
     );
