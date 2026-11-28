@@ -48,13 +48,6 @@ export function PhantomService(): React.ReactElement {
     const [download, setDownload] = useState<AirDownload | null>(null);
     const [session, setSession] = useState<AirViewerSession | null>(null);
     const [sessionStatus, setSessionStatus] = useState("pending");
-    const [devHost, setDevHost] = useState("");
-
-    useEffect(() => {
-        if (typeof window !== "undefined" && window.location.protocol === "http:") {
-            setDevHost(window.location.hostname);
-        }
-    }, []);
 
     const load = useCallback(async (silent = false) => {
         if (!silent) setLoading(true);
@@ -102,12 +95,6 @@ export function PhantomService(): React.ReactElement {
         setBusy("download");
         setError("");
         try {
-            // В dev скачивается отдельная сборка с зашитыми dev-адресами:
-            // двойной клик по exe сразу привязывает к dev после ввода кода.
-            if (devHost) {
-                window.open("/downloads/air_phantom-windows-amd64-dev.exe", "_blank", "noopener,noreferrer");
-                return;
-            }
             const info = await fetchDownloadInfo();
             setDownload(info);
             const opened = window.open(info.url, "_blank", "noopener,noreferrer");
