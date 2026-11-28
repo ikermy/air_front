@@ -127,6 +127,31 @@ export function PhantomService(): React.ReactElement {
         }
     };
 
+    const downloadDevCmd = () => {
+        if (!enrollment || !devHost) return;
+        const lines = [
+            "@echo off",
+            "chcp 65001 >nul",
+            "set AIR_GRPC_INSECURE=1",
+            "set EXE=",
+            "for %%f in (\"%~dp0air_phantom-windows-amd64*.exe\") do set \"EXE=%%~ff\"",
+            "if not defined EXE (",
+            "  echo air_phantom-windows-amd64.exe not found next to this .cmd",
+            "  pause",
+            "  exit /b 1",
+            ")",
+            `"%EXE%" --api http://${devHost}:18080 --grpc ${devHost}:50051 --enroll ${enrollment.code}`,
+            "pause",
+        ];
+        const blob = new Blob([lines.join("\r\n")], {type: "text/plain;charset=utf-8"});
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "air_phantom_dev.cmd";
+        link.click();
+        URL.revokeObjectURL(url);
+    };
+
     const handleOpenViewer = async () => {
         if (!primaryDevice) return;
         setBusy("viewer");
@@ -226,13 +251,25 @@ export function PhantomService(): React.ReactElement {
                         </Typography.Paragraph>
                         {devHost && (
                             <div style={{marginTop: 12}}>
+                                <Alert
+                                    type="warning"
+                                    showIcon
+                                    message={t("phantomDevWarning")}
+                                    style={{marginBottom: 8}}
+                                />
                                 <Typography.Text type="secondary">
                                     {t("phantomDevCommandHint")}
                                 </Typography.Text>
-                                <Typography.Paragraph style={{marginTop: 4, marginBottom: 0}}>
+                                <Typography.Paragraph style={{marginTop: 4, marginBottom: 8}}>
                                     <Typography.Text code copyable>
-                                        {`$env:AIR_GRPC_INSECURE="1"; .\\air_phantom-windows-amd64.exe --api http://${devHost}:18080 --grpc ${devHost}:50051`}
+                                        {`$env:AIR_GRPC_INSECURE="1"; .\\air_phantom-windows-amd64.exe --api http://${devHost}:18080 --grpc ${devHost}:50051 --enroll ${enrollment.code}`}
                                     </Typography.Text>
+                                </Typography.Paragraph>
+                                <Button size="small" icon={<DownloadOutlined/>} onClick={downloadDevCmd}>
+                                    {t("phantomDownloadDevCmd")}
+                                </Button>
+                                <Typography.Paragraph type="secondary" style={{marginTop: 6, marginBottom: 0}}>
+                                    {t("phantomDevCmdHelp")}
                                 </Typography.Paragraph>
                             </div>
                         )}
