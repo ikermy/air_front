@@ -119,6 +119,12 @@ export function PhantomService(): React.ReactElement {
         }
     }, [t]);
 
+    useEffect(() => {
+        if (!settingsSaved) return;
+        const timer = setTimeout(() => setSettingsSaved(false), 8_000);
+        return () => clearTimeout(timer);
+    }, [settingsSaved]);
+
     // Код привязки показывается автоматически, пока нет активного устройства,
     // и обновляется после истечения TTL.
     useEffect(() => {
