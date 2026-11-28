@@ -3,7 +3,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { grpc } from "@improbable-eng/grpc-web";
 import { RelayFrame, WatchRequest } from "../gen/air/v1/air_pb";
-import { getAuthToken, refreshToken } from "../../utils/easyUtils";
+import { getAuthToken } from "../../utils/easyUtils";
 
 type Origin = "mic" | "loopback" | "screenshot" | "text";
 
@@ -166,7 +166,6 @@ function reduceEvent(s: ViewerState, ev: any): ViewerState {
 export default function AirViewer() {
   const [state, setState] = useState<ViewerState>(() => initialState());
   const [error, setError] = useState("");
-  const [hasToken, setHasToken] = useState(false);
   const streamRef = useRef<any>(null);
   const reconnectRef = useRef<any>(null);
   const sessionRef = useRef("");
@@ -187,18 +186,11 @@ export default function AirViewer() {
   }, []);
 
   async function connect() {
-    let token = getAuthToken();
-    if (!token) {
-      token = await refreshToken({ logoutOnFail: false });
-    }
-    if (!token) {
-      setError("Войдите в аккаунт, чтобы открыть viewer.");
-      return;
-    }
-    setHasToken(true);
+    const token = getAuthToken() || "";
 
-    // Claim идемпотентен: для уже активной сессии с тем же кодом вернёт успех.
-    if (sessionRef.current && codeRef.current) {
+    // Claim не обязателен: Watch активирует сессию по pairing code из QR.
+    // Если пользователь залогинен в панели, claim дополнительно проверяет владельца.
+    if (token && sessionRef.current && codeRef.current) {
       try {
         await fetch("/v1/air/session/claim", {
           method: "POST",
@@ -206,7 +198,7 @@ export default function AirViewer() {
           body: JSON.stringify({ session_id: sessionRef.current, pairing_code: codeRef.current }),
         });
       } catch {
-        // claim не критичен для уже активной сессии; Watch проверит доступ
+        // не критично: Watch проверит pairing code
       }
     }
 
@@ -232,7 +224,9 @@ export default function AirViewer() {
     req.setPairingCode(codeRef.current);
 
     const metadata = new grpc.Metadata();
-    metadata.set("authorization", `Bearer ${token}`);
+    if (token) {
+      metadata.set("authorization", `Bearer ${token}`);
+    }
 
     const host = process.env.NEXT_PUBLIC_GRPC_WEB_HOST || (window.location.protocol === "http:"
         ? `http://${window.location.hostname}:50444`
@@ -255,11 +249,13 @@ export default function AirViewer() {
         onEnd: (code: number) => {
           setState((prev) => ({ ...prev, connected: false }));
           if (code === 0) return;
+          if (code === 7 || code === 16) {
+            setError("Ссылка недействительна или истекла. Получите новый QR в панели Phantom.");
+            return;
+          }
           if (reconnectRef.current) clearTimeout(reconnectRef.current);
-          reconnectRef.current = setTimeout(async () => {
-            let t = getAuthToken();
-            if (!t) t = await refreshToken({ logoutOnFail: false });
-            if (t) watch(t);
+          reconnectRef.current = setTimeout(() => {
+            watch(getAuthToken() || "");
           }, 1500);
         },
       });
@@ -308,16 +304,10 @@ export default function AirViewer() {
     return <div style={{ background: "#000", color: "#fff", minHeight: "100dvh", padding: 24 }}>Загрузка…</div>;
   }
 
-  if (error && !hasToken) {
-    const next = typeof window !== "undefined" ? window.location.pathname + window.location.search : "/";
+  if (error) {
     return (
       <div style={{ background: "#000", color: "#fff", minHeight: "100dvh", display: "grid", placeItems: "center", padding: 24 }}>
-        <div style={{ textAlign: "center" }}>
-          <div style={{ marginBottom: 16 }}>{error}</div>
-          <a href={`/login?next=${encodeURIComponent(next)}`} style={{ color: "#b0bec5" }}>
-            Войти
-          </a>
-        </div>
+        <div style={{ textAlign: "center", maxWidth: 420 }}>{error}</div>
       </div>
     );
   }
