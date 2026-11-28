@@ -1,12 +1,11 @@
-import React, {useCallback, useEffect, useState} from "react";
-import {Alert, Button, Card, Divider, Popconfirm, QRCode, Space, Spin, Tag, Typography} from "antd";
+import React, {useCallback, useEffect, useRef, useState} from "react";
+import {Alert, Button, Card, Divider, Form, Input, Popconfirm, QRCode, Radio, Space, Spin, Tag, Typography} from "antd";
 import {
     DeleteOutlined,
     DownloadOutlined,
     KeyOutlined,
     LaptopOutlined,
     LinkOutlined,
-    MobileOutlined,
     ReloadOutlined,
 } from "@ant-design/icons";
 import {useTranslation} from "react-i18next";
@@ -22,9 +21,36 @@ import {
     fetchDownloadInfo,
     fetchViewerSession,
     revokeAirDevice,
+    saveAirDeviceConfig,
 } from "./airPhantomApi";
 
 const onlineWindowMs = 45_000;
+
+const hotkeyFields = [
+    {key: "toggle_mic", value: "ctrl+m", label: "phantomHotkeyToggleMic"},
+    {key: "toggle_loopback", value: "ctrl+alt+a", label: "phantomHotkeyToggleLoopback"},
+    {key: "screenshot", value: "ctrl+alt+s", label: "phantomHotkeyScreenshot"},
+    {key: "send_screenshots", value: "ctrl+alt+enter", label: "phantomHotkeySendScreenshots"},
+    {key: "clear_buffer", value: "ctrl+alt+c", label: "phantomHotkeyClearBuffer"},
+    {key: "scroll_up", value: "ctrl+alt+up", label: "phantomHotkeyScrollUp"},
+    {key: "scroll_down", value: "ctrl+alt+down", label: "phantomHotkeyScrollDown"},
+    {key: "nav_prev", value: "ctrl+alt+left", label: "phantomHotkeyNavPrev"},
+    {key: "nav_next", value: "ctrl+alt+right", label: "phantomHotkeyNavNext"},
+    {key: "tab_prev", value: "ctrl+shift+,", label: "phantomHotkeyTabPrev"},
+    {key: "tab_next", value: "ctrl+shift+.", label: "phantomHotkeyTabNext"},
+    {key: "reset_context", value: "ctrl+alt+r", label: "phantomHotkeyResetContext"},
+    {key: "send_selection", value: "ctrl+alt+q", label: "phantomHotkeySendSelection"},
+] as const;
+
+const defaultHotkeys: Record<string, string> = Object.fromEntries(
+    hotkeyFields.map(field => [field.key, field.value]),
+);
+
+type SettingsForm = {
+    output_mode: string;
+    language: string;
+    hotkeys: Record<string, string>;
+};
 
 function isOnline(lastSeen: string | null | undefined): boolean {
     if (!lastSeen) return false;
@@ -40,6 +66,7 @@ function formatTime(value: string | null | undefined): string {
 
 export function PhantomService(): React.ReactElement {
     const {t} = useTranslation();
+    const [form] = Form.useForm<SettingsForm>();
     const [state, setState] = useState<AirState | null>(null);
     const [loading, setLoading] = useState(true);
     const [busy, setBusy] = useState("");
@@ -48,6 +75,9 @@ export function PhantomService(): React.ReactElement {
     const [download, setDownload] = useState<AirDownload | null>(null);
     const [session, setSession] = useState<AirViewerSession | null>(null);
     const [sessionStatus, setSessionStatus] = useState("pending");
+    const [settingsSaved, setSettingsSaved] = useState(false);
+    const loadedConfigRef = useRef("");
+    const creatingSessionRef = useRef(false);
 
     const load = useCallback(async (silent = false) => {
         if (!silent) setLoading(true);
@@ -68,13 +98,60 @@ export function PhantomService(): React.ReactElement {
         return () => clearInterval(timer);
     }, [load]);
 
+    const activeDevices = (state?.devices || []).filter(device => device.status === "active");
+    const primaryDevice = activeDevices.length ? activeDevices[0] : null;
+    const webEnabled = !!primaryDevice && primaryDevice.output_mode !== "overlay";
+    const actualMode = primaryDevice?.output_mode || "both";
+
+    useEffect(() => {
+        const device = state?.device;
+        if (!device) return;
+        const config = device.config || {};
+        const mode = config.output_mode || device.desired_output_mode || device.output_mode || "both";
+        const key = `${device.id}:${device.config_version || 0}:${mode}`;
+        if (loadedConfigRef.current === key) return;
+        loadedConfigRef.current = key;
+        form.setFieldsValue({
+            output_mode: mode,
+            language: config.language || "auto",
+            hotkeys: {...defaultHotkeys, ...(config.hotkeys || {})},
+        });
+    }, [state?.device?.id, state?.device?.config_version, form]);
+
+    // QR появляется автоматически, как только устройство в режиме web/both.
+    useEffect(() => {
+        if (!primaryDevice || !webEnabled) {
+            if (session) {
+                setSession(null);
+                setSessionStatus("pending");
+            }
+            return;
+        }
+        if (session || creatingSessionRef.current) return;
+        creatingSessionRef.current = true;
+        createViewerSession(primaryDevice.id)
+            .then(created => {
+                setSession(created);
+                setSessionStatus("pending");
+            })
+            .catch((e: any) => setError(e?.message || t("phantomError")))
+            .finally(() => {
+                creatingSessionRef.current = false;
+            });
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [primaryDevice?.id, webEnabled, session?.session_id]);
+
     useEffect(() => {
         if (!session?.session_id) return;
         let cancelled = false;
         const tick = async () => {
             try {
                 const status = await fetchViewerSession(session.session_id);
-                if (!cancelled) setSessionStatus(status.status);
+                if (cancelled) return;
+                setSessionStatus(status.status);
+                if (status.status === "closed" || status.status === "expired") {
+                    setTimeout(() => setSession(current => current?.session_id === session.session_id ? null : current), 2_000);
+                }
             } catch {
                 // transient errors are ignored; the polling repeats
             }
@@ -86,10 +163,6 @@ export function PhantomService(): React.ReactElement {
             clearInterval(timer);
         };
     }, [session?.session_id]);
-
-    const activeDevices = (state?.devices || []).filter(device => device.status === "active");
-    const primaryDevice = activeDevices.length ? activeDevices[0] : null;
-    const webEnabled = !primaryDevice || primaryDevice.output_mode !== "overlay";
 
     const handleDownload = async () => {
         setBusy("download");
@@ -120,32 +193,35 @@ export function PhantomService(): React.ReactElement {
         }
     };
 
-    const handleOpenViewer = async () => {
+    const handleSaveSettings = async () => {
         if (!primaryDevice) return;
-        setBusy("viewer");
-        setError("");
+        setSettingsSaved(false);
         try {
-            const created = await createViewerSession(primaryDevice.id);
-            setSession(created);
-            setSessionStatus("pending");
-            window.open(created.qr_url, "_blank", "noopener,noreferrer");
+            const values = await form.validateFields();
+            setBusy("settings");
+            const language = values.language === "auto" ? "" : values.language;
+            await saveAirDeviceConfig(primaryDevice.id, values.output_mode, values.hotkeys || {}, language || "");
+            setSettingsSaved(true);
+            await load(true);
         } catch (e: any) {
+            if (e?.errorFields) return; // validation errors are shown by the form
             setError(e?.message || t("phantomError"));
         } finally {
             setBusy("");
         }
     };
 
-    const handleCloseViewer = async () => {
-        if (!session) return;
+    const handleRefreshViewer = async () => {
+        const current = session;
+        setSession(null);
+        setSessionStatus("pending");
+        if (!current) return;
         setBusy("close");
         try {
-            await closeViewerSession(session.session_id);
+            await closeViewerSession(current.session_id);
         } catch {
             // session may already be expired
         } finally {
-            setSession(null);
-            setSessionStatus("pending");
             setBusy("");
         }
     };
@@ -155,10 +231,8 @@ export function PhantomService(): React.ReactElement {
         setError("");
         try {
             await revokeAirDevice(deviceId);
-            if (session) {
-                setSession(null);
-                setSessionStatus("pending");
-            }
+            setSession(null);
+            setSessionStatus("pending");
             await load(true);
         } catch (e: any) {
             setError(e?.message || t("phantomError"));
@@ -269,17 +343,67 @@ export function PhantomService(): React.ReactElement {
 
                 <Divider/>
 
-                <Typography.Title level={5}>{t("phantomViewerTitle")}</Typography.Title>
-                {!session ? (
-                    <Space direction="vertical">
-                        <Typography.Text type="secondary">{t("phantomViewerHint")}</Typography.Text>
-                        <Button type="primary" icon={<MobileOutlined/>} loading={busy === "viewer"}
-                                disabled={!primaryDevice || !webEnabled} onClick={handleOpenViewer}>
-                            {t("phantomOpenViewer")}
-                        </Button>
-                        {primaryDevice && !webEnabled && (
-                            <Typography.Text type="secondary">{t("phantomViewerOverlayOnly")}</Typography.Text>
+                <Typography.Title level={5}>{t("phantomSettingsTitle")}</Typography.Title>
+                {!primaryDevice ? (
+                    <Typography.Text type="secondary">{t("phantomNoDeviceSettings")}</Typography.Text>
+                ) : (
+                    <Form form={form} layout="vertical">
+                        <Form.Item name="output_mode" label={t("phantomModeTitle")}>
+                            <Radio.Group optionType="button" buttonStyle="solid">
+                                <Radio.Button value="overlay">{t("phantomModeOverlay")}</Radio.Button>
+                                <Radio.Button value="web">{t("phantomModeWeb")}</Radio.Button>
+                                <Radio.Button value="both">{t("phantomModeBoth")}</Radio.Button>
+                            </Radio.Group>
+                        </Form.Item>
+                        <Form.Item name="language" label={t("phantomLanguage")}>
+                            <Radio.Group optionType="button">
+                                <Radio.Button value="auto">{t("phantomLanguageAuto")}</Radio.Button>
+                                <Radio.Button value="ru">RU</Radio.Button>
+                                <Radio.Button value="en">EN</Radio.Button>
+                                <Radio.Button value="es">ES</Radio.Button>
+                            </Radio.Group>
+                        </Form.Item>
+
+                        <Typography.Text strong>{t("phantomHotkeysTitle")}</Typography.Text>
+                        <div style={{
+                            display: "grid",
+                            gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
+                            gap: 12,
+                            marginTop: 8,
+                        }}>
+                            {hotkeyFields.map(field => (
+                                <Form.Item key={field.key} name={["hotkeys", field.key]} label={t(field.label)}
+                                           style={{marginBottom: 0}}>
+                                    <Input placeholder={field.value} allowClear/>
+                                </Form.Item>
+                            ))}
+                        </div>
+
+                        <Space style={{marginTop: 16}} wrap>
+                            <Button type="primary" loading={busy === "settings"} onClick={handleSaveSettings}>
+                                {t("phantomSave")}
+                            </Button>
+                            <Typography.Text type="secondary">{t("phantomSavedRestart")}</Typography.Text>
+                        </Space>
+                        {settingsSaved && (
+                            <Alert type="success" showIcon message={t("phantomSettingsSaved")}
+                                   style={{marginTop: 12}}/>
                         )}
+                    </Form>
+                )}
+
+                <Divider/>
+
+                <Typography.Title level={5}>{t("phantomViewerTitle")}</Typography.Title>
+                {!primaryDevice ? (
+                    <Typography.Text type="secondary">{t("phantomNoDevice")}</Typography.Text>
+                ) : !webEnabled ? (
+                    <Alert type="info" showIcon message={t("phantomViewerOverlayOnly")}
+                           description={t("phantomViewerModeHint")}/>
+                ) : !session ? (
+                    <Space>
+                        <Spin size="small"/>
+                        <Typography.Text type="secondary">{t("phantomViewerAuto")}</Typography.Text>
                     </Space>
                 ) : (
                     <Card size="small">
@@ -302,10 +426,14 @@ export function PhantomService(): React.ReactElement {
                                             rel="noopener noreferrer">
                                         {t("phantomOpenLink")}
                                     </Button>
-                                    <Button loading={busy === "close"} onClick={handleCloseViewer}>
-                                        {t("phantomCloseViewer")}
+                                    <Button icon={<ReloadOutlined/>} loading={busy === "close"}
+                                            onClick={handleRefreshViewer}>
+                                        {t("phantomRefreshQr")}
                                     </Button>
                                 </Space>
+                                <Typography.Text type="secondary">
+                                    {t("phantomViewerActualMode")}: {actualMode}
+                                </Typography.Text>
                             </Space>
                         </Space>
                     </Card>

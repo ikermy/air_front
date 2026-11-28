@@ -18,6 +18,12 @@ export type AirDevice = {
     revoked_at: string | null;
 };
 
+export type AirRemoteConfig = {
+    output_mode?: string;
+    language?: string;
+    hotkeys?: Record<string, string>;
+};
+
 export type AirState = {
     service: string;
     device: {
@@ -26,6 +32,9 @@ export type AirState = {
         status: string;
         online: boolean;
         output_mode: string;
+        desired_output_mode?: string;
+        config?: AirRemoteConfig;
+        config_version?: number;
         last_seen: string | null;
     } | null;
     devices: AirDevice[];
@@ -134,6 +143,33 @@ export async function revokeAirDevice(deviceId: string): Promise<void> {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ device_id: deviceId }),
+    });
+    if (!response.ok) {
+        let message = `HTTP ${response.status}`;
+        try {
+            const data = await response.json();
+            if (data?.error) message = data.error;
+        } catch {
+            // ignore non-JSON error body
+        }
+        throw new Error(message);
+    }
+}
+
+export async function saveAirDeviceConfig(
+    deviceId: string,
+    outputMode: string,
+    hotkeys: Record<string, string>,
+    language: string,
+): Promise<void> {
+    const response = await authFetch("/v1/air/device/config", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+            device_id: deviceId,
+            output_mode: outputMode,
+            config: { hotkeys, language },
+        }),
     });
     if (!response.ok) {
         let message = `HTTP ${response.status}`;
