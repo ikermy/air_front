@@ -11,6 +11,9 @@ services:
     container_name: airfront
     ports:
       - "80:80"
+    volumes:
+      # Dev-сборка агента с зашитыми dev-адресами; кладётся в public/downloads.
+      - ./public/downloads:/app/public/downloads:ro
     restart: always
     environment:
       - PORT=80

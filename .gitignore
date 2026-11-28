@@ -44,3 +44,6 @@ pnpm-debug.log*
 .vscode/
 *.swp
 *~
+
+# Dev agent binary (built locally, served by the dev frontend)
+public/downloads/*.exe
