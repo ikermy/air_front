@@ -1,10 +1,151 @@
 {
   "eyebrow": "Escenarios de demostración",
   "title": "Vea cómo trabajan los agentes",
-  "lead": "Cinco escenarios muestran la plataforma con ejemplos reales: una conversación con el cliente y llamadas a herramientas externas, llamadas de voz entrantes y salientes, búsqueda de leads y un widget de chat en su propia web.",
+  "lead": "Seis escenarios muestran la plataforma con ejemplos reales: el asistente de IA interactivo Fantasma, una conversación con el cliente y llamadas a herramientas externas, llamadas de voz entrantes y salientes, búsqueda de leads y un widget de chat en su propia web.",
   "demoBadge": "Escenario de demostración",
-  "disclaimer": "Es un escenario grabado de antemano, no un agente en vivo. Una ejecución real necesita sus propias claves de API del proveedor de IA, así que no es posible en una landing — de este modo no gastamos ni sus tokens ni los de nadie.",
+  "disclaimer": "Cinco escenarios están grabados de antemano y Fantasma es una simulación interactiva con respuestas pregeneradas. Una ejecución real necesita sus propias claves de API del proveedor de IA, así que no es posible en una landing — de este modo no gastamos ni sus tokens ni los de nadie.",
   "replay": "Repetir",
+  "phantomDemo": {
+    "badge": "Demo interactiva",
+    "hint": "Es una simulación: use los controles o los atajos. El agente real captura el micrófono, el audio de la llamada y la pantalla en su PC.",
+    "hotkeysHint": "Haga clic en la demo para activar los atajos",
+    "hotkeysArmed": "Atajos activos",
+    "resetDemo": "Reiniciar demo",
+    "meeting": {
+      "title": "Llamada técnica",
+      "you": "Usted",
+      "other": "Interlocutor",
+      "shared": "Pantalla compartida"
+    },
+    "modes": {
+      "overlay": "Overlay",
+      "web": "Teléfono",
+      "both": "Ambos"
+    },
+    "tabs": {
+      "mic": "mic",
+      "lop": "lop",
+      "src": "src",
+      "txt": "txt"
+    },
+    "tabsAria": "Canales de respuesta de Fantasma",
+    "channels": {
+      "mic": "Micrófono",
+      "lop": "Audio entrante",
+      "src": "Capturas",
+      "txt": "Texto"
+    },
+    "overlay": {
+      "waiting": "Esperando la respuesta del modelo…",
+      "speech": "[voz]",
+      "closed": "Overlay cerrado",
+      "closedHint": "El teléfono sigue recibiendo respuestas",
+      "show": "Mostrar overlay",
+      "closeHint": "Cerrar el overlay (el teléfono seguirá funcionando)",
+      "opacityHint": "Opacidad (Ctrl — tamaño de fuente)",
+      "clickThrough": "Clics a través"
+    },
+    "phone": {
+      "title": "air_front",
+      "subtitle": "viewer",
+      "paired": "vinculado",
+      "status": "Teléfono/tableta — segunda pantalla"
+    },
+    "status": {
+      "listening": "Escuchando…",
+      "hearing": "Escuchando al interlocutor",
+      "idle": "Silencio",
+      "screenshots": "capturas",
+      "ctx": "ctx"
+    },
+    "controls": {
+      "mic": "Micrófono",
+      "micHold": "Mantenga para preguntar",
+      "loopback": "Audio entrante",
+      "screenshot": "Captura",
+      "sendScreens": "Enviar capturas",
+      "clearBuffer": "Vaciar búfer",
+      "textPlaceholder": "Texto o fragmento seleccionado",
+      "send": "Enviar",
+      "sendSelection": "Enviar selección",
+      "reset": "Reiniciar contexto",
+      "settings": "Ajustes",
+      "hotkeys": "Atajos"
+    },
+    "contexts": {
+      "general": "General",
+      "react": "React",
+      "db": "Bases de datos",
+      "algo": "Algoritmos"
+    },
+    "settings": {
+      "title": "Ajustes",
+      "mode": "Modo de salida",
+      "font": "Tamaño de fuente",
+      "opacity": "Opacidad",
+      "clickThrough": "Clics a través",
+      "alwaysOnTop": "Siempre encima",
+      "agent": "Control del agente",
+      "restart": "Reiniciar",
+      "stop": "Detener"
+    },
+    "hotkeysList": {
+      "mic": "Micrófono (mantener)",
+      "loopback": "Audio entrante",
+      "screenshot": "Captura",
+      "sendScreens": "Enviar capturas",
+      "clearBuffer": "Vaciar búfer",
+      "scroll": "Desplazar respuestas",
+      "nav": "Respuesta anterior / siguiente",
+      "tab": "Canal anterior / siguiente",
+      "context": "Contexto rápido",
+      "reset": "Reiniciar contexto",
+      "selection": "Enviar selección"
+    },
+    "stt": {
+      "mic": "¿Cómo funciona el event loop en Node.js?",
+      "lop": "¿Cuál es la diferencia entre un proceso y un hilo?",
+      "src": "En pantalla hay una tarea: encontrar dos números con la suma dada.",
+      "selected": "Se ha seleccionado un fragmento del código de twoSum."
+    },
+    "answers": {
+      "mic": {
+        "a1": "El event loop es un bucle de un solo hilo: toma tareas de la cola, ejecuta callbacks y delega el trabajo pesado al sistema. `await` no bloquea el hilo: devuelve el control al bucle hasta que la promesa se resuelve.",
+        "a2": "En breve: un proceso tiene su propio espacio de direcciones y recursos; un hilo es una unidad de planificación dentro del proceso. Los hilos comparten memoria y necesitan sincronización; los procesos se comunican por IPC."
+      },
+      "lop": {
+        "a1": "Un proceso es un programa en ejecución con su propio espacio de direcciones y recursos. Un hilo es una unidad de ejecución dentro del proceso; los hilos de un proceso comparten memoria y requieren sincronización.",
+        "a2": "Un índice de base de datos acelera las lecturas pero ralentiza las escrituras y ocupa espacio. En consultas compuestas importa el orden de las columnas: debe coincidir con los filtros y la ordenación."
+      },
+      "src": {
+        "a1": "Solución O(n) con una tabla hash: recorremos el array, comprobamos si `target - nums[i]` ya apareció y guardamos el valor actual. Una pasada, O(n) de tiempo y O(n) de memoria.\n\n```js\nconst seen = new Map();\nfor (let i = 0; i < nums.length; i++) {\n  const need = target - nums[i];\n  if (seen.has(need)) return [seen.get(need), i];\n  seen.set(nums[i], i);\n}\n```"
+      },
+      "txt": {
+        "a1": "A la función le falta comprobar la longitud y salir antes. Una sola pasada que guarda los valores vistos reduce la complejidad de O(n²) a O(n) y elimina el bucle anidado."
+      }
+    },
+    "toasts": {
+      "screenshot": "Captura añadida al búfer ({count})",
+      "bufferFull": "El búfer está lleno (6)",
+      "sendScreens": "Capturas enviadas: {count}",
+      "noScreens": "Primero haga una captura",
+      "bufferCleared": "Búfer de capturas vaciado",
+      "reset": "Contexto reiniciado",
+      "context": "Contexto: {name}",
+      "loopbackOn": "Escuchando el audio entrante",
+      "loopbackOff": "Audio entrante desactivado",
+      "overlayClosed": "Overlay cerrado — el teléfono sigue recibiendo respuestas",
+      "agentStopped": "Agente detenido",
+      "agentRestarted": "Comando de reinicio enviado — el agente volverá en unos segundos",
+      "hotkeys": "Atajos activados",
+      "selectionSent": "Texto seleccionado enviado"
+    },
+    "stopped": {
+      "title": "Agente detenido",
+      "text": "El comando stop se ha ejecutado. Inicie el agente de nuevo para continuar.",
+      "start": "Iniciar de nuevo"
+    }
+  },
   "videos": {
     "eyebrow": "Grabaciones reales",
     "title": "Cómo trabaja el agente de verdad",
@@ -92,6 +233,10 @@
     "sheetCol3": "Estado"
   },
   "tabs": {
+    "phantom": {
+      "name": "Fantasma",
+      "desc": "Demostración interactiva de Fantasma: un overlay sobre el escritorio y una segunda pantalla en el teléfono. Active el micrófono o el audio entrante, haga una captura o envíe texto — la respuesta aparece en ambos canales."
+    },
     "text": {
       "name": "Agente de texto",
       "desc": "Una conversación en Telegram: el agente responde por deltas, llama por su cuenta a las herramientas que necesita — genera una imagen, envía la lista de precios, reserva una cita de peluquería — y pasa el chat a una persona cuando llega al límite de sus competencias."

@@ -1,10 +1,151 @@
 {
   "eyebrow": "Demo scenarios",
   "title": "See the agents in action",
-  "lead": "Five scenarios show the platform through real examples: a customer chat with external tool calls, inbound and outbound voice calls, lead hunting, and a chat widget on your own site.",
+  "lead": "Six scenarios show the platform through real examples: the interactive Phantom AI helper, a customer chat with external tool calls, inbound and outbound voice calls, lead hunting, and a chat widget on your own site.",
   "demoBadge": "Demo scenario",
-  "disclaimer": "This is a pre-recorded scenario, not a live agent. A real run needs your own AI provider API keys, so it cannot happen on a landing page — that way we burn neither your tokens nor anyone else's.",
+  "disclaimer": "Five scenarios are pre-recorded, and Phantom is an interactive simulation with pre-generated answers. A real run needs your own AI provider API keys, so it cannot happen on a landing page — that way we burn neither your tokens nor anyone else's.",
   "replay": "Replay",
+  "phantomDemo": {
+    "badge": "Interactive demo",
+    "hint": "This is a simulation: use the controls or hotkeys. The real agent captures the microphone, call audio and screen on your PC.",
+    "hotkeysHint": "Click the demo to enable hotkeys",
+    "hotkeysArmed": "Hotkeys are active",
+    "resetDemo": "Reset demo",
+    "meeting": {
+      "title": "Technical call",
+      "you": "You",
+      "other": "Other side",
+      "shared": "Shared screen"
+    },
+    "modes": {
+      "overlay": "Overlay",
+      "web": "Phone",
+      "both": "Both"
+    },
+    "tabs": {
+      "mic": "mic",
+      "lop": "lop",
+      "src": "src",
+      "txt": "txt"
+    },
+    "tabsAria": "Phantom answer channels",
+    "channels": {
+      "mic": "Microphone",
+      "lop": "Incoming audio",
+      "src": "Screenshots",
+      "txt": "Text"
+    },
+    "overlay": {
+      "waiting": "Waiting for the model…",
+      "speech": "[speech]",
+      "closed": "Overlay closed",
+      "closedHint": "The phone keeps receiving answers",
+      "show": "Show overlay",
+      "closeHint": "Close the overlay (the phone keeps working)",
+      "opacityHint": "Opacity (Ctrl — font size)",
+      "clickThrough": "Click-through"
+    },
+    "phone": {
+      "title": "air_front",
+      "subtitle": "viewer",
+      "paired": "paired",
+      "status": "Phone/tablet — second screen"
+    },
+    "status": {
+      "listening": "Listening…",
+      "hearing": "Hearing the other side",
+      "idle": "Silent",
+      "screenshots": "screenshots",
+      "ctx": "ctx"
+    },
+    "controls": {
+      "mic": "Microphone",
+      "micHold": "Hold to ask",
+      "loopback": "Incoming audio",
+      "screenshot": "Screenshot",
+      "sendScreens": "Send screenshots",
+      "clearBuffer": "Clear buffer",
+      "textPlaceholder": "Text or selected fragment",
+      "send": "Send",
+      "sendSelection": "Send selection",
+      "reset": "Reset context",
+      "settings": "Settings",
+      "hotkeys": "Hotkeys"
+    },
+    "contexts": {
+      "general": "General",
+      "react": "React",
+      "db": "Databases",
+      "algo": "Algorithms"
+    },
+    "settings": {
+      "title": "Settings",
+      "mode": "Output mode",
+      "font": "Font size",
+      "opacity": "Opacity",
+      "clickThrough": "Click-through",
+      "alwaysOnTop": "Always on top",
+      "agent": "Agent control",
+      "restart": "Restart",
+      "stop": "Stop"
+    },
+    "hotkeysList": {
+      "mic": "Microphone (hold)",
+      "loopback": "Incoming audio",
+      "screenshot": "Screenshot",
+      "sendScreens": "Send screenshots",
+      "clearBuffer": "Clear buffer",
+      "scroll": "Scroll answers",
+      "nav": "Previous / next answer",
+      "tab": "Previous / next channel",
+      "context": "Quick context",
+      "reset": "Reset context",
+      "selection": "Send selection"
+    },
+    "stt": {
+      "mic": "How does the event loop work in Node.js?",
+      "lop": "What is the difference between a process and a thread?",
+      "src": "The screen shows a task: find two numbers with the given sum.",
+      "selected": "A snippet of the twoSum function is selected."
+    },
+    "answers": {
+      "mic": {
+        "a1": "The event loop is a single-threaded loop: it pulls tasks from the queue, runs callbacks and offloads heavy work to the OS. `await` does not block the thread — it yields control back to the loop until the promise settles.",
+        "a2": "In short: a process has its own address space and resources; a thread is a unit of scheduling inside a process. Threads share memory, so they need synchronization; processes communicate via IPC."
+      },
+      "lop": {
+        "a1": "A process is a running program with its own address space and resources. A thread is a unit of execution inside a process; threads in one process share memory and require synchronization.",
+        "a2": "A database index speeds up reads but slows writes and takes space. For composite queries the column order matters: it should match the filters and the sort."
+      },
+      "src": {
+        "a1": "An O(n) solution with a hash map: walk the array, check whether `target - nums[i]` was seen, and store the current value. One pass, O(n) time and O(n) memory.\n\n```js\nconst seen = new Map();\nfor (let i = 0; i < nums.length; i++) {\n  const need = target - nums[i];\n  if (seen.has(need)) return [seen.get(need), i];\n  seen.set(nums[i], i);\n}\n```"
+      },
+      "txt": {
+        "a1": "The function lacks a length check and an early exit. A single pass that stores seen values reduces the complexity from O(n²) to O(n) and removes the nested loop."
+      }
+    },
+    "toasts": {
+      "screenshot": "Screenshot added to the buffer ({count})",
+      "bufferFull": "The buffer is full (6)",
+      "sendScreens": "Screenshots sent: {count}",
+      "noScreens": "Take a screenshot first",
+      "bufferCleared": "Screenshot buffer cleared",
+      "reset": "Context reset",
+      "context": "Context: {name}",
+      "loopbackOn": "Listening to incoming audio",
+      "loopbackOff": "Incoming audio is off",
+      "overlayClosed": "Overlay closed — the phone keeps receiving answers",
+      "agentStopped": "Agent stopped",
+      "agentRestarted": "Restart command sent — the agent will be back in a few seconds",
+      "hotkeys": "Hotkeys enabled",
+      "selectionSent": "Selected text sent"
+    },
+    "stopped": {
+      "title": "Agent stopped",
+      "text": "The stop command completed. Start the agent again to continue.",
+      "start": "Start again"
+    }
+  },
   "videos": {
     "eyebrow": "Real recordings",
     "title": "How the agent actually works",
@@ -92,6 +233,10 @@
     "sheetCol3": "Status"
   },
   "tabs": {
+    "phantom": {
+      "name": "Phantom",
+      "desc": "An interactive demo of Phantom: a desktop overlay and a second screen on your phone. Start the microphone or incoming audio, take a screenshot or send text — the answer appears in both channels."
+    },
     "text": {
       "name": "Text agent",
       "desc": "One Telegram conversation: the agent streams its reply, calls the tools it needs on its own — draws an image, sends the price list, books a grooming slot — and hands the chat to a human once it hits the edge of its authority."

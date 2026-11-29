@@ -1,7 +1,10 @@
 import type { Scenario, ScenarioId } from './types';
 
 /**
- * Пять детерминированных сценариев — по одному на вкладку.
+ * Детерминированные сценарии — по одному на вкладку.
+ *
+ * Вкладка `phantom` — интерактивная демонстрация агента, а не запись:
+ * её партитура пуста, а состояние и таймеры живут в PhantomDemo.
  *
  * Здесь лежит только «партитура»: порядок шагов, паузы и роли.
  * Текста нет ни в одном шаге — только i18n-ключ внутри неймспейса
@@ -597,7 +600,19 @@ const widget: Scenario = {
   ],
 };
 
+/**
+ * air_phantom — интерактивная демонстрация, а не запись.
+ * Шагов нет: вкладка рисует PhantomDemo и управляется напрямую.
+ */
+const phantom: Scenario = {
+  id: 'phantom',
+  service: 'air_phantom',
+  alsoServices: ['air_orchestrator'],
+  steps: [],
+};
+
 export const SCENARIOS: Record<ScenarioId, Scenario> = {
+  phantom,
   text,
   voice,
   outbound,
@@ -611,6 +626,7 @@ export const SCENARIO_ORDER: ScenarioId[] = [
   'voice',
   'outbound',
   'lead',
+  'phantom',
   'widget',
 ];
 

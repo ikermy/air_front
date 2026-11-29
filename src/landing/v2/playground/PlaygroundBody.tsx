@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { Segmented, Button } from 'antd';
 import { FlaskConical, RotateCcw } from 'lucide-react';
 import { PhasePanel } from './PhasePanel';
+import { PhantomDemo } from './PhantomDemo';
 import { ScenarioFeed } from './ScenarioFeed';
 import { SCENARIOS, SCENARIO_ORDER, PHASE_TABS } from './scenarios';
 import { useScenario } from './useScenario';
@@ -22,6 +23,7 @@ export function PlaygroundBody() {
   const [current, setCurrent] = useState<ScenarioId>('text');
   const [active, setActive] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
+  const [demoRun, setDemoRun] = useState(0);
   const rootRef = useRef<HTMLDivElement>(null);
 
   // Сценарий проигрывается только когда секция видна:
@@ -61,8 +63,15 @@ export function PlaygroundBody() {
     reducedMotion,
   });
 
-  const services = [scenario.service, ...(scenario.alsoServices ?? [])];
-  const showPhase = PHASE_TABS.has(current);
+  const isPhantom = current === 'phantom';
+  const services = isPhantom
+    ? [t('tabs.phantom.name'), 'air_orchestrator']
+    : [scenario.service, ...(scenario.alsoServices ?? [])];
+  const showPhase = !isPhantom && PHASE_TABS.has(current);
+  const replayDemo = () => {
+    if (isPhantom) setDemoRun((n) => n + 1);
+    else replay();
+  };
 
   return (
     <div className={styles.root} ref={rootRef}>
@@ -100,35 +109,46 @@ export function PlaygroundBody() {
             ))}
           </span>
 
-          {/* Честная пометка: это заранее записанный сценарий. */}
           <span className={styles.demoBadge}>
             <FlaskConical size={12} aria-hidden />
-            {t('demoBadge')}
+            {isPhantom ? t('phantomDemo.badge') : t('demoBadge')}
           </span>
         </div>
 
-        <div className={styles.progress} aria-hidden>
-          <span style={{ transform: `scaleX(${progress})` }} />
-        </div>
+        {!isPhantom ? (
+          <div className={styles.progress} aria-hidden>
+            <span style={{ transform: `scaleX(${progress})` }} />
+          </div>
+        ) : null}
 
         <div className={styles.body} data-with-phase={showPhase}>
-          <div className={styles.feedCol}>
-            <ScenarioFeed
-              emitted={emitted}
-              finished={finished}
+          {isPhantom ? (
+            <PhantomDemo
+              key={demoRun}
+              active={active}
               reducedMotion={reducedMotion}
             />
-          </div>
+          ) : (
+            <>
+              <div className={styles.feedCol}>
+                <ScenarioFeed
+                  emitted={emitted}
+                  finished={finished}
+                  reducedMotion={reducedMotion}
+                />
+              </div>
 
-          {showPhase ? (
-            <div className={styles.sideCol}>
-              <PhasePanel
-                scenarioId={current}
-                phase={phase}
-                active={active && !finished}
-              />
-            </div>
-          ) : null}
+              {showPhase ? (
+                <div className={styles.sideCol}>
+                  <PhasePanel
+                    scenarioId={current}
+                    phase={phase}
+                    active={active && !finished}
+                  />
+                </div>
+              ) : null}
+            </>
+          )}
         </div>
 
         <div className={styles.footer}>
@@ -137,11 +157,11 @@ export function PlaygroundBody() {
           <Button
             size="small"
             icon={<RotateCcw size={14} />}
-            onClick={replay}
+            onClick={replayDemo}
             className={styles.replay}
-            disabled={!finished}
+            disabled={!isPhantom && !finished}
           >
-            {t('replay')}
+            {isPhantom ? t('phantomDemo.resetDemo') : t('replay')}
           </Button>
         </div>
       </div>

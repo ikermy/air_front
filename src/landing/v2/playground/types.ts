@@ -143,7 +143,13 @@ export interface EmittedStep {
  * вкладки: и то и другое — часть обычного текстового диалога, и показывать
  * их в отрыве от него значит выдумывать режим, которого у продукта нет.
  */
-export type ScenarioId = 'text' | 'voice' | 'outbound' | 'lead' | 'widget';
+export type ScenarioId =
+  | 'phantom'
+  | 'text'
+  | 'voice'
+  | 'outbound'
+  | 'lead'
+  | 'widget';
 
 export interface Scenario {
   id: ScenarioId;
