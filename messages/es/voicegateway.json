@@ -1,10 +1,10 @@
 {
   "eyebrow": "Pasarela de voz",
   "title": "Voz y clonación para cualquier LLM",
-  "lead": "Conecta ElevenLabs como pasarela de voz para OpenAI, Mistral o Google para ampliar tus capacidades de voz.",
+  "lead": "Conecta ElevenLabs como pasarela de voz para OpenAI, Mistral, Google o DeepSeek para ampliar tus capacidades de voz.",
   "points": {
-    "voices": "Voces adicionales del asistente y clonación de voz (IVC / PVC)",
-    "anyModel": "Funciona con cualquier modelo (OpenAI · Mistral · Google)",
+    "voices": "Voces adicionales del asistente y clonación (IVC / PVC)",
+    "anyModel": "Funciona con cualquier modelo (OpenAI · Mistral · Google · DeepSeek)",
     "realtime": "En modos TTS y Realtime: STT → LLM → ElevenLabs TTS",
     "music": "Los agentes pueden generar música mediante MCP"
   },

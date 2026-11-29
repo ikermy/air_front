@@ -39,6 +39,7 @@ export function HeroGitStat() {
         "air_tgbot",
         "air-logger",
         "air-common",
+        "air_phantom",
     ];
 
 

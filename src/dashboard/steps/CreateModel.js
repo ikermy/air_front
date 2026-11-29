@@ -151,8 +151,8 @@ export const CreateModel = ({onMenuChange}) => {
             description: t("createModelTriggersDesc") || 'Настройте ключевые слова и фразы, которые будут активировать определенные функции или реакции вашего агента.',
             target: () => triggersRef.current,
         },
-        // Загрузка файлов для дообучения - не поддерживается для Mistral и Google
-        ...(selectedProvider !== 'mistral' && selectedProvider !== 'google' ? [{
+        // Загрузка файлов для дообучения - не поддерживается для Mistral, Google и DeepSeek
+        ...(selectedProvider !== 'mistral' && selectedProvider !== 'google' && selectedProvider !== 'deepseek' ? [{
             title: t("createModelFiles") || '📁 Загрузка файлов',
             description: t("createModelFilesDesc") || 'Загрузите документы, которые агент сможет использовать для ответов. Поддерживаются текстовые файлы, PDF и другие форматы.',
             target: () => filesRef.current,
@@ -772,7 +772,7 @@ export const CreateModel = ({onMenuChange}) => {
                             </div>
 
                             {/* Секция файлов для дообучения */}
-                            {selectedProvider === 'openai' || selectedProvider === 'google' ? (
+                            {selectedProvider === 'deepseek' ? null : selectedProvider === 'openai' || selectedProvider === 'google' ? (
                                 <div className="form-section model-name-section" ref={filesRef}>
                                     <Form.Item name="embedding_docs">
                                         <Embedding

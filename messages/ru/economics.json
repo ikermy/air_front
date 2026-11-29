@@ -27,7 +27,7 @@
     "caption": "По вашим ключам — мимо нашего счёта",
     "keys": {
       "title": "Собственные API-ключи",
-      "text": "OpenAI, Google Gemini, Mistral — вы подключаете свои ключи по модели BYOK."
+      "text": "OpenAI, Google Gemini, DeepSeek, Mistral — вы подключаете свои ключи по модели BYOK."
     },
     "tokens": {
       "title": "Токены и запросы",

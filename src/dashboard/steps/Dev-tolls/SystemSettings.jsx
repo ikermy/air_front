@@ -143,6 +143,17 @@ export const SystemSettings = () => {
             badge: t("sysSettingsOptional") || 'ОПЦИОНАЛЬНЫЙ'
         },
         {
+            key: 'deepseek_key',
+            title: 'DeepSeek',
+            subtitle: 'DeepSeek Chat, Reasoner',
+            icon: <RobotOutlined />,
+            description: t("sysSettingsDeepSeekDesc") || 'API ключ для работы с текстовыми моделями DeepSeek: DeepSeek Chat и DeepSeek Reasoner.',
+            isRequired: false,
+            color: '#4d6bfe',
+            category: 'models',
+            badge: t("sysSettingsOptional") || 'ОПЦИОНАЛЬНЫЙ'
+        },
+        {
             key: 'carpintero',
             title: 'Telegram Bot',
             subtitle: t("sysSettingsTelegramSubtitle") || 'Telegram уведомления',
@@ -248,7 +259,7 @@ export const SystemSettings = () => {
                                 {t("sysSettingsApiModels") || "API моделей"}
                             </Text>
                             <Text style={{ color: 'white', fontSize: '20px', fontWeight: 600 }}>
-                                {[settings.open_key, settings.mistral_key, settings.google_key].filter(Boolean).length}/3
+                                {[settings.open_key, settings.mistral_key, settings.google_key, settings.deepseek_key].filter(Boolean).length}/4
                             </Text>
                         </div>
 
@@ -284,7 +295,7 @@ export const SystemSettings = () => {
                 />
             )}
 
-            {!settings?.open_key && !settings?.mistral_key && !settings?.google_key && (
+            {!settings?.open_key && !settings?.mistral_key && !settings?.google_key && !settings?.deepseek_key && (
                 <Alert
                     title={t("sysSettingsRecommendationTitle") || "💡 Рекомендация по настройке"}
                     description={t("sysSettingsRecommendationDesc") || "Не настроен ни один API ключ для моделей ИИ. Рекомендуется настроить хотя бы один ключ (OpenAI, MistralAI или Google Gemini) для полноценной работы с моделями искусственного интеллекта."}

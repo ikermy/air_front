@@ -33,7 +33,7 @@
     }
   },
   "byok": {
-    "tag": "OpenAI · Gemini · Mistral",
+    "tag": "OpenAI · Gemini · DeepSeek · Mistral",
     "title": "Собственные API-ключи (BYOK)",
     "desc": "Вы платите AI-провайдеру напрямую по своим ключам. $1 в месяц — только за инфраструктуру.",
     "points": {

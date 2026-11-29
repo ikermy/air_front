@@ -1,6 +1,7 @@
 import OpenAILogo from '../../../assets/img/openai-logo.svg';
 import MistralAILogo from '../../../assets/img/mistral-ai-logo.png';
 import GeminiLogo from '../../../assets/img/gemini-logo.png';
+import DeepSeekLogo from '../../../assets/img/deepseek-logo.svg';
 import ElevenLabsLogo from '../../../assets/img/elevenlabs-logo.svg';
 
 // В зависимости от сборщика импорт SVG может быть URL-строкой или объектом
@@ -34,6 +35,13 @@ export const AI_PROVIDERS = [
         description: 'Gemini 3 Pro, Nano Banana',
     },
     {
+        key: 'deepseek',
+        name: 'DeepSeek',
+        logo: assetUrl(DeepSeekLogo),
+        color: '#4d6bfe',
+        description: 'DeepSeek Chat, Reasoner',
+    },
+    {
         key: 'elevenlabs',
         name: 'ElevenLabs',
         logo: assetUrl(ElevenLabsLogo),
@@ -46,13 +54,13 @@ export const AI_PROVIDERS = [
 
 /**
  * Возвращает данные провайдера по его ключу/названию.
- * Поддерживает алиасы: openai -> openai, mistralai -> mistral, gemini -> google.
+ * Поддерживает алиасы: openai -> openai, mistralai -> mistral, gemini -> google, deepseek -> deepseek.
  * @param {string} providerName
  * @returns {{ key: string, name: string, logo: string|null, color: string, description: string }}
  */
 export const getProviderInfo = (providerName) => {
     const key = providerName?.toLowerCase().replace(/\s+/g, '');
-    const aliases = { openai: 'openai', mistralai: 'mistral', gemini: 'google', elevenlabs: 'elevenlabs' };
+    const aliases = { openai: 'openai', mistralai: 'mistral', gemini: 'google', deepseek: 'deepseek', elevenlabs: 'elevenlabs' };
     const resolved = aliases[key] || key;
     return AI_PROVIDERS.find(p => p.key === resolved) || {
         key: resolved || 'unknown',

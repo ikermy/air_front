@@ -111,6 +111,7 @@ The "Logs" section in the dashboard connects to `/v1/ws/log` and shows server lo
 - [air-common](https://github.com/ikermy/air-common) — shared library for AI microservices
 - [air_orchestrator](https://github.com/ikermy/air_orchestrator) — main orchestrator service
 - [air_front](https://github.com/ikermy/air_front) — Frontend react next.js: landing, dashboard for managing models, interaction channels and services, embeddable widget
+- [air_phantom](https://github.com/ikermy/air_phantom) — Windows desktop agent and real-time AI helper with mic/loopback capture, screenshots, native overlay and a phone/tablet viewer
 - [air_tgbot](https://github.com/ikermy/air_tgbot) — Telegram Bot operating in polling/webhook mode with delta streaming support
 - [air_tguserbot](https://github.com/ikermy/air_tguserbot) — Telegram user bot with the ability to receive and make voice calls
 - [air_whatsbot](https://github.com/ikermy/air_whatsbot) — WhatsApp user bot without using GraphAPI with the ability to receive and make voice calls

@@ -33,7 +33,7 @@
     }
   },
   "byok": {
-    "tag": "OpenAI · Gemini · Mistral",
+    "tag": "OpenAI · Gemini · DeepSeek · Mistral",
     "title": "Tus propias claves de API (BYOK)",
     "desc": "Pagas directamente al proveedor de IA con tus propias claves. El dólar al mes cubre solo la infraestructura.",
     "points": {

@@ -27,7 +27,7 @@
     "caption": "Con tus claves, sin pasar por nuestra cuenta",
     "keys": {
       "title": "Tus propias claves API",
-      "text": "OpenAI, Google Gemini, Mistral: conectas tus claves con el modelo BYOK."
+      "text": "OpenAI, Google Gemini, DeepSeek, Mistral: conectas tus claves con el modelo BYOK."
     },
     "tokens": {
       "title": "Tokens y peticiones",

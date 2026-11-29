@@ -1,10 +1,10 @@
 {
   "eyebrow": "Voice gateway",
   "title": "Voice and cloning for any LLM",
-  "lead": "Connect ElevenLabs as a voice gateway for OpenAI, Mistral or Google to extend your voice capabilities.",
+  "lead": "Connect ElevenLabs as a voice gateway for OpenAI, Mistral, Google or DeepSeek to extend your voice capabilities.",
   "points": {
-    "voices": "Extra assistant voices and voice cloning (IVC / PVC)",
-    "anyModel": "Works with any model (OpenAI · Mistral · Google)",
+    "voices": "Additional assistant voices and cloning (IVC / PVC)",
+    "anyModel": "Works with any model (OpenAI · Mistral · Google · DeepSeek)",
     "realtime": "In TTS and Realtime modes: STT → LLM → ElevenLabs TTS",
     "music": "Agents can generate music via MCP"
   },

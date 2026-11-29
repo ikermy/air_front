@@ -67,6 +67,7 @@ const getProviderColor = (provider: string | undefined): string => {
         'mistralai': '#f88500',
         'google': '#1092ff',
         'gemini': '#1092ff',
+        'deepseek': '#4d6bfe',
     };
 
     return colors[providerLower] || '#1890ff';

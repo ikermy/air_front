@@ -19,7 +19,7 @@
     },
     "providers": {
       "q": "Which AI providers are supported out of the box?",
-      "a": "OpenAI, Google Gemini and Mistral — with your own keys, following the BYOK model. You add a key in the dashboard where it is stored encrypted, and requests go straight to the provider and are billed to your account. You can switch models or providers at any time, with no vendor lock-in."
+      "a": "OpenAI, Google Gemini, DeepSeek and Mistral — with your own keys, following the BYOK model. You add a key in the dashboard where it is stored encrypted, and requests go straight to the provider and are billed to your account. You can switch models or providers at any time, with no vendor lock-in."
     },
     "whatsapp": {
       "q": "Do I need GraphAPI to run the WhatsApp bot?",

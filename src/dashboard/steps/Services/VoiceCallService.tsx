@@ -11,6 +11,7 @@ import {
     WhatsAppOutlined
 } from "@ant-design/icons";
 import {useTranslation} from "react-i18next";
+import DeepSeekLogo from "../../../assets/img/deepseek-logo.svg";
 import {grpc} from "@improbable-eng/grpc-web";
 import {
     hangupCall,
@@ -243,6 +244,8 @@ export function VoiceCallService(): React.ReactElement {
                 return <OpenAIFilled/>;
             case "google":
                 return <GeminiFilled/>;
+            case "deepseek":
+                return <img src={DeepSeekLogo} alt="DeepSeek" style={{width: 18, height: 18, objectFit: "contain"}}/>;
             default:
                 return <GeminiFilled/>;
         }

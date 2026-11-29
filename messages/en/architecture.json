@@ -1,6 +1,6 @@
 {
   "eyebrow": "Architecture · Open Source",
-  "title": "13 microservices you can run yourself",
+  "title": "14 microservices you can run yourself",
   "lead": "AiR is not a monolith — it is a family of independent Go services. Each one lives in its own MIT-licensed repository, so you can read the code, replace any component, or deploy the whole platform on your own hardware.",
   "layers": {
     "core": {
@@ -33,6 +33,7 @@
     "air_payment": "Accepts crypto payments from users through Bybit.",
     "marusia_crm": "Integration with external CRMs, so conversations and leads land in your sales system.",
     "air_front": "React / Next.js frontend — the control panel for models, communication channels and services.",
+    "air_phantom": "Real-time Windows agent: listens to the microphone and call audio, reads the screen and shows AI hints in a native overlay or on your phone.",
     "air-logger": "Event logging with multi-tenant support and a Loki-compatible collector."
   },
   "quickstart": {

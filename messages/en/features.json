@@ -33,7 +33,7 @@
     }
   },
   "byok": {
-    "tag": "OpenAI · Gemini · Mistral",
+    "tag": "OpenAI · Gemini · DeepSeek · Mistral",
     "title": "Bring your own API keys (BYOK)",
     "desc": "You pay the AI provider directly with your own keys. The $1 per month covers infrastructure only.",
     "points": {

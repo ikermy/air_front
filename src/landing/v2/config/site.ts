@@ -40,6 +40,7 @@ export const SERVICES: ServiceMeta[] = [
   // Панель управления — прикладной слой поверх ядра, а не инфраструктура:
   // рядом с air-logger («наблюдаемость и эксплуатация») она читалась бы неверно.
   { id: 'air_front', repo: `${GITHUB_ORG}/air_front`, layer: 'service' },
+  { id: 'air_phantom', repo: `${GITHUB_ORG}/air_phantom`, layer: 'service' },
   { id: 'air-logger', repo: `${GITHUB_ORG}/air-logger`, layer: 'infra' },
 ];
 

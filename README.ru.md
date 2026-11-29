@@ -111,6 +111,7 @@ docker compose -f air-front-dev.yml up -d
 - [air-common](https://github.com/ikermy/air-common) — общая библиотека для AI‑микросервисов
 - [air_orchestrator](https://github.com/ikermy/air_orchestrator) — главный сервис оркестратор
 - [air_front](https://github.com/ikermy/air_front) — Frontend react next.js: лендинг, панель управления моделями, каналами взаимодействия и сервисами, встраиваемый виджет
+- [air_phantom](https://github.com/ikermy/air_phantom) — Windows-агент реального времени: захват микрофона и звука звонка, скриншоты, нативный оверлей и просмотр с телефона/планшета
 - [air_tgbot](https://github.com/ikermy/air_tgbot) — Telegram Bot работа в режиме polling/webhook с возможностью стриминга дельт
 - [air_tguserbot](https://github.com/ikermy/air_tguserbot) — Telegram пользовательский бот с возможностью принимать и совершать голосовые звонки
 - [air_whatsbot](https://github.com/ikermy/air_whatsbot) — WhatsApp пользовательский бот без использования GraphAPI с возможностью принимать и совершать голосовые звонки

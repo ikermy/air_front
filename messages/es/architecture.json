@@ -1,6 +1,6 @@
 {
   "eyebrow": "Arquitectura · Open Source",
-  "title": "13 microservicios que puedes desplegar tú mismo",
+  "title": "14 microservicios que puedes desplegar tú mismo",
   "lead": "AiR no es un monolito: es una familia de servicios independientes escritos en Go. Cada uno vive en su propio repositorio con licencia MIT, así que puedes leer el código, sustituir cualquier componente o desplegar toda la plataforma en tu propio hardware.",
   "layers": {
     "core": {
@@ -33,6 +33,7 @@
     "air_payment": "Acepta pagos en criptomoneda de los usuarios a través de Bybit.",
     "marusia_crm": "Integración con CRMs externos: las conversaciones y los leads llegan a tu sistema de ventas.",
     "air_front": "Frontend en React / Next.js: el panel de control de modelos, canales de comunicación y servicios.",
+    "air_phantom": "Agente de Windows en tiempo real: escucha el micrófono y el audio de la llamada, lee la pantalla y muestra sugerencias de IA en una superposición nativa o en el teléfono.",
     "air-logger": "Registro de eventos con modo multiusuario y soporte para el recolector de logs Loki."
   },
   "quickstart": {

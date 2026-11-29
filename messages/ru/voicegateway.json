@@ -1,10 +1,10 @@
 {
   "eyebrow": "Голосовой шлюз",
   "title": "Голос и клонирование для любой LLM",
-  "lead": "Подключите ElevenLabs как голосовой шлюз для OpenAI, Mistral или Google для расширения голосовых возможностей.",
+  "lead": "Подключите ElevenLabs как голосовой шлюз для OpenAI, Mistral, Google или DeepSeek для расширения голосовых возможностей.",
   "points": {
     "voices": "Дополнительные голоса ассистента и клонирование (IVC / PVC)",
-    "anyModel": "Работает с любой моделью (OpenAI · Mistral · Google)",
+    "anyModel": "Работает с любой моделью (OpenAI · Mistral · Google · DeepSeek)",
     "realtime": "В TTS- и Realtime-режимах: STT → LLM → ElevenLabs TTS",
     "music": "Для агентов доступна генерация музыки через MCP"
   },

@@ -3,7 +3,7 @@ import {authFetch} from "../../../utils/easyUtils";
 export function providerToName(provider?: string | number | null): string | null {
     const name = String(provider ?? "").toLowerCase();
     if (name === "gemini") return "google";
-    return ["openai", "mistral", "google", "elevenlabs"].includes(name) ? name : null;
+    return ["openai", "mistral", "google", "deepseek", "elevenlabs"].includes(name) ? name : null;
 }
 
 
@@ -112,6 +112,7 @@ const PROVIDER_ID_TO_NAME: Record<number, string> = {
     2: "mistral",
     3: "google",
     4: "elevenlabs",
+    5: "deepseek",
 };
 
 export function normalizeVoiceBackend(value: unknown): string | null {
@@ -368,7 +369,7 @@ export async function getListModelNames(
 export async function getModelData(provider?: string | number | null): Promise<AllModelsResponse | null> {
     const providers = providerToName(provider)
         ? [providerToName(provider)!]
-        : ["openai", "mistral", "google"];
+        : ["openai", "mistral", "google", "deepseek"];
     const responses = await Promise.all(providers.map((providerName) => authFetch(`/v1/model?provider=${providerName}`, {
         method: "GET",
         headers: {

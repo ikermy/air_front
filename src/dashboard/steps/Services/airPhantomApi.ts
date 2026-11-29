@@ -139,6 +139,17 @@ export async function closeViewerSession(sessionId: string): Promise<void> {
     }
 }
 
+export type AirDeviceCommand = "stop" | "restart";
+
+export async function sendAirDeviceCommand(deviceId: string, command: AirDeviceCommand): Promise<void> {
+    const response = await authFetch("/v1/air/device/command", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ device_id: deviceId, command }),
+    });
+    await readJSON<{ ok: boolean }>(response);
+}
+
 export async function revokeAirDevice(deviceId: string): Promise<void> {
     const response = await authFetch("/v1/air/device/revoke", {
         method: "POST",

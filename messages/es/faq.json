@@ -19,7 +19,7 @@
     },
     "providers": {
       "q": "¿Qué proveedores de IA se admiten de serie?",
-      "a": "OpenAI, Google Gemini y Mistral, con tus propias claves según el modelo BYOK. La clave se añade en el panel y se guarda cifrada, mientras que las peticiones van directas al proveedor y se facturan en tu cuenta. Puedes cambiar de modelo o de proveedor cuando quieras, sin quedar atado a ninguno."
+      "a": "OpenAI, Google Gemini, DeepSeek y Mistral, con tus propias claves según el modelo BYOK. La clave se añade en el panel y se guarda cifrada, mientras que las peticiones van directas al proveedor y se facturan en tu cuenta. Puedes cambiar de modelo o de proveedor cuando quieras, sin quedar atado a ninguno."
     },
     "whatsapp": {
       "q": "¿Hace falta GraphAPI para que funcione el bot de WhatsApp?",

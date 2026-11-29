@@ -10,6 +10,7 @@ import {
   LayoutTemplate,
   Library,
   MessageCircle,
+  MonitorPlay,
   MonitorSmartphone,
   PhoneCall,
   Radar,
@@ -40,6 +41,7 @@ const ICONS: Record<string, LucideIcon> = {
   air_payment: Wallet,
   marusia_crm: Database,
   air_front: MonitorSmartphone,
+  air_phantom: MonitorPlay,
   'air-logger': ScrollText,
 };
 
@@ -57,7 +59,7 @@ docker compose -f dev.yml up -d`;
 /**
  * Схема экосистемы.
  *
- * Осознанно Server Component: все 12 узлов и их описания приходят в HTML —
+ * Осознанно Server Component: все 14 узлов и их описания приходят в HTML —
  * это ровно тот текст, который должен индексироваться. Подсветка связей
  * сделана на CSS :hover/:focus-within, поэтому рантайм анимаций сюда
  * не тянется; единственный клиентский островок — CodeBlock (копирование).

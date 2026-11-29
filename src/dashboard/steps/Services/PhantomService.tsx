@@ -5,10 +5,13 @@ import {
     DownloadOutlined,
     LaptopOutlined,
     LinkOutlined,
+    PoweroffOutlined,
+    RedoOutlined,
     ReloadOutlined,
 } from "@ant-design/icons";
 import {useTranslation} from "react-i18next";
 import {
+    AirDevice,
     AirDownload,
     AirEnrollment,
     AirState,
@@ -21,6 +24,7 @@ import {
     fetchViewerSession,
     revokeAirDevice,
     saveAirDeviceConfig,
+    sendAirDeviceCommand,
 } from "./airPhantomApi";
 
 const onlineWindowMs = 45_000;
@@ -76,6 +80,7 @@ export function PhantomService(): React.ReactElement {
     const [session, setSession] = useState<AirViewerSession | null>(null);
     const [sessionStatus, setSessionStatus] = useState("pending");
     const [settingsSaved, setSettingsSaved] = useState(false);
+    const [commandSent, setCommandSent] = useState("");
     const [codeRetry, setCodeRetry] = useState(0);
     const loadedConfigRef = useRef("");
     const creatingSessionRef = useRef(false);
@@ -124,6 +129,12 @@ export function PhantomService(): React.ReactElement {
         const timer = setTimeout(() => setSettingsSaved(false), 8_000);
         return () => clearTimeout(timer);
     }, [settingsSaved]);
+
+    useEffect(() => {
+        if (!commandSent) return;
+        const timer = setTimeout(() => setCommandSent(""), 8_000);
+        return () => clearTimeout(timer);
+    }, [commandSent]);
 
     // Код привязки показывается автоматически, пока нет активного устройства,
     // и обновляется после истечения TTL.
@@ -264,6 +275,27 @@ export function PhantomService(): React.ReactElement {
         }
     };
 
+    const handleCommand = async (device: AirDevice, command: "stop" | "restart") => {
+        setBusy(`command:${device.id}:${command}`);
+        setError("");
+        setCommandSent("");
+        try {
+            await sendAirDeviceCommand(device.id, command);
+            setCommandSent(
+                command === "stop" ? t("phantomCommandStopSent") : t("phantomCommandRestartSent"),
+            );
+        } catch (e: any) {
+            const message = String(e?.message || "");
+            if (message.includes("offline")) {
+                setError(t("phantomDeviceOffline"));
+            } else {
+                setError(message || t("phantomError"));
+            }
+        } finally {
+            setBusy("");
+        }
+    };
+
     const handleRevoke = async (deviceId: string) => {
         setBusy(`revoke:${deviceId}`);
         setError("");
@@ -360,22 +392,52 @@ export function PhantomService(): React.ReactElement {
                                 )}
                             </Space>
                             <div style={{marginTop: 8}}>
-                                <Popconfirm
-                                    title={t("phantomRevokeConfirm")}
-                                    okText={t("Yes")}
-                                    cancelText={t("cancel")}
-                                    okButtonProps={{danger: true}}
-                                    onConfirm={() => handleRevoke(device.id)}
-                                >
-                                    <Button danger size="small" icon={<DeleteOutlined/>}
-                                            loading={busy === `revoke:${device.id}`}>
-                                        {t("phantomRevoke")}
-                                    </Button>
-                                </Popconfirm>
+                                <Space wrap>
+                                    <Popconfirm
+                                        title={t("phantomRestartConfirm")}
+                                        okText={t("Yes")}
+                                        cancelText={t("cancel")}
+                                        disabled={!online}
+                                        onConfirm={() => handleCommand(device, "restart")}
+                                    >
+                                        <Button size="small" icon={<RedoOutlined/>} disabled={!online}
+                                                loading={busy === `command:${device.id}:restart`}>
+                                            {t("phantomRestart")}
+                                        </Button>
+                                    </Popconfirm>
+                                    <Popconfirm
+                                        title={t("phantomStopConfirm")}
+                                        okText={t("Yes")}
+                                        cancelText={t("cancel")}
+                                        okButtonProps={{danger: true}}
+                                        disabled={!online}
+                                        onConfirm={() => handleCommand(device, "stop")}
+                                    >
+                                        <Button danger size="small" icon={<PoweroffOutlined/>} disabled={!online}
+                                                loading={busy === `command:${device.id}:stop`}>
+                                            {t("phantomStop")}
+                                        </Button>
+                                    </Popconfirm>
+                                    <Popconfirm
+                                        title={t("phantomRevokeConfirm")}
+                                        okText={t("Yes")}
+                                        cancelText={t("cancel")}
+                                        okButtonProps={{danger: true}}
+                                        onConfirm={() => handleRevoke(device.id)}
+                                    >
+                                        <Button danger size="small" icon={<DeleteOutlined/>}
+                                                loading={busy === `revoke:${device.id}`}>
+                                            {t("phantomRevoke")}
+                                        </Button>
+                                    </Popconfirm>
+                                </Space>
                             </div>
                         </Card>
                     );
                 })}
+                {commandSent && (
+                    <Alert type="success" showIcon message={commandSent} style={{marginBottom: 8}}/>
+                )}
 
                 <Divider/>
 

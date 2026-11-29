@@ -6,6 +6,7 @@ import {
   AvitoIcon,
   BybitIcon,
   CalendarIcon,
+  DeepSeekIcon,
   ElevenLabsIcon,
   GeminiIcon,
   MariaDbIcon,
@@ -51,6 +52,7 @@ const CHANNELS: Brand[] = [
 const PROVIDERS: Brand[] = [
   { name: 'OpenAI', Icon: OpenAiIcon },
   { name: 'Google Gemini', Icon: GeminiIcon },
+  { name: 'DeepSeek', Icon: DeepSeekIcon },
   { name: 'Mistral', Icon: MistralIcon },
   { name: 'ElevenLabs', Icon: ElevenLabsIcon },
 ];
